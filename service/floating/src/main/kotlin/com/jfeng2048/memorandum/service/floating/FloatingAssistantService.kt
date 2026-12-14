@@ -35,6 +35,7 @@ import androidx.savedstate.SavedStateRegistryController
 import androidx.savedstate.SavedStateRegistryOwner
 import androidx.savedstate.setViewTreeSavedStateRegistryOwner
 import com.jfeng2048.memorandum.core.designsystem.theme.MemorandumTheme
+import com.jfeng2048.memorandum.core.navigation.Routes
 import androidx.compose.runtime.collectAsState
 import com.jfeng2048.memorandum.core.designsystem.theme.Accent
 import com.jfeng2048.memorandum.domain.repository.ReadingSettings
@@ -273,6 +274,15 @@ class FloatingAssistantService : Service() {
                 onReadClipboard = { readClipboard() },
                 onSaveConversation = { saveConversation() },
                 onSaveEntry = { saveEntry() },
+                onMedia = { id ->
+                    runCatching {
+                        val intent = checkNotNull(packageManager.getLaunchIntentForPackage(packageName))
+                            .setAction(Routes.ACTION_MEDIA).putExtra(Routes.ARG_PERSON_ID, id)
+                            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP)
+                        startActivity(intent)
+                        hidePanel()
+                    }.onFailure { toast("请在应用内添加音视频") }
+                },
                 onQuickCreate = { name, bio -> quickCreate(name, bio) },
                 onCollapse = { hidePanel() },
             )

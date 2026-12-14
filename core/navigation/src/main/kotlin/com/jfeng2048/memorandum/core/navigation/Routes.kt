@@ -2,6 +2,10 @@ package com.jfeng2048.memorandum.core.navigation
 
 /** 单 Activity + Navigation Compose 的路由表 */
 object Routes {
+    const val ACTION_MEDIA = "com.jfeng2048.memorandum.ADD_MEDIA"
+    const val IMPORT = "media/{personId}"
+    fun media(person: Long) = "media/$person"
+
     const val ARG_PERSON_ID = "personId"
     const val ARG_ENTRY_ID = "entryId"
 

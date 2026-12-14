@@ -5,6 +5,8 @@ import androidx.room.RoomDatabase
 import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
 import com.jfeng2048.memorandum.data.local.entity.PhotoEntity
+import com.jfeng2048.memorandum.data.local.entity.ClipEntity
+import com.jfeng2048.memorandum.data.local.entity.ClipPartEntity
 import com.jfeng2048.memorandum.data.local.entity.MoodEntity
 import com.jfeng2048.memorandum.data.local.entity.CapsuleEntity
 import com.jfeng2048.memorandum.data.local.dao.JournalDao
@@ -31,8 +33,10 @@ import com.jfeng2048.memorandum.data.local.entity.RelationshipEntity
         ConversationEntity::class,
         MoodEntity::class,
         CapsuleEntity::class,
+        ClipEntity::class,
+        ClipPartEntity::class,
     ],
-    version = 8,
+    version = 9,
     exportSchema = false,
 )
 abstract class AppDatabase : RoomDatabase() {
@@ -45,6 +49,19 @@ abstract class AppDatabase : RoomDatabase() {
 
     companion object {
         const val NAME = "memorandum.db"
+
+        val ADD_MEDIA = object : Migration(8, 9) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("""CREATE TABLE clip (clip_id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
+                    entry_id INTEGER NOT NULL, video INTEGER NOT NULL, duration INTEGER NOT NULL, bytes INTEGER NOT NULL,
+                    FOREIGN KEY(entry_id) REFERENCES entry(entry_id) ON DELETE CASCADE)""")
+                db.execSQL("CREATE INDEX index_clip_entry_id ON clip(entry_id)")
+                db.execSQL("""CREATE TABLE clip_part (clip_part_id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
+                    clip_id INTEGER NOT NULL, position INTEGER NOT NULL, payload BLOB NOT NULL,
+                    FOREIGN KEY(clip_id) REFERENCES clip(clip_id) ON DELETE CASCADE)""")
+                db.execSQL("CREATE UNIQUE INDEX index_clip_part_clip_id_position ON clip_part(clip_id, position)")
+            }
+        }
 
         val ADD_JOURNAL = object : Migration(7, 8) {
             override fun migrate(db: SupportSQLiteDatabase) {

@@ -80,6 +80,7 @@ interface PersonRepository {
         categoryId: Long,
         content: String,
         photos: List<ByteArray> = emptyList(),
+        clips: List<Clip> = emptyList(),
     ): Long
 
     suspend fun updateEntry(
@@ -88,6 +89,7 @@ interface PersonRepository {
         categoryId: Long,
         content: String,
         photos: List<ByteArray>,
+        clips: List<Clip>,
     )
 
     suspend fun deleteEntry(entryId: Long)

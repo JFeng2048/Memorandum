@@ -4,6 +4,7 @@ import androidx.room.withTransaction
 import com.jfeng2048.memorandum.data.local.AppDatabase
 import com.jfeng2048.memorandum.data.local.entity.PhotoEntity
 import com.jfeng2048.memorandum.domain.repository.EntryPhotos
+import com.jfeng2048.memorandum.domain.repository.Clip
 import com.jfeng2048.memorandum.data.local.dao.CategoryDao
 import com.jfeng2048.memorandum.data.local.dao.ConversationDao
 import com.jfeng2048.memorandum.data.local.dao.EntryDao
@@ -35,6 +36,7 @@ import kotlinx.coroutines.flow.map
 @Singleton
 class PersonRepositoryImpl @Inject constructor(
     private val database: AppDatabase,
+    private val media: LocalMedia,
     private val personDao: PersonDao,
     private val relationshipDao: RelationshipDao,
     private val categoryDao: CategoryDao,
@@ -190,6 +192,7 @@ class PersonRepositoryImpl @Inject constructor(
         categoryId: Long,
         content: String,
         photos: List<ByteArray>,
+        clips: List<Clip>,
     ): Long = database.withTransaction {
         val now = System.currentTimeMillis()
         val entryId = entryDao.insert(
@@ -203,6 +206,7 @@ class PersonRepositoryImpl @Inject constructor(
             ),
         )
         insertPhotos(entryId, photos)
+        media.sync(entryId, clips)
         personDao.touch(personId, now)
         entryId
     }
@@ -213,6 +217,7 @@ class PersonRepositoryImpl @Inject constructor(
         categoryId: Long,
         content: String,
         photos: List<ByteArray>,
+        clips: List<Clip>,
     ) = database.withTransaction {
         val existing = checkNotNull(entryDao.findById(entryId)) { "词条已删除" }
         val now = System.currentTimeMillis()
@@ -226,6 +231,7 @@ class PersonRepositoryImpl @Inject constructor(
         )
         entryDao.deletePhotos(entryId)
         insertPhotos(entryId, photos)
+        media.sync(entryId, clips)
         personDao.touch(existing.personId, now)
     }
 

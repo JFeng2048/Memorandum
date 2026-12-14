@@ -7,10 +7,23 @@ import androidx.room.Transaction
 import androidx.room.Update
 import com.jfeng2048.memorandum.data.local.entity.EntryEntity
 import com.jfeng2048.memorandum.data.local.entity.PhotoEntity
+import com.jfeng2048.memorandum.data.local.entity.ClipEntity
+import com.jfeng2048.memorandum.data.local.entity.ClipPartEntity
 import com.jfeng2048.memorandum.data.local.relation.EntryWithCategory
 
 @Dao
 interface EntryDao {
+    @Insert suspend fun addClip(clip: ClipEntity): Long
+    @Insert suspend fun addPart(part: ClipPartEntity)
+
+    @Query("SELECT clip_id FROM clip WHERE entry_id = :entryId")
+    suspend fun clipIds(entryId: Long): List<Long>
+
+    @Query("DELETE FROM clip WHERE clip_id = :id")
+    suspend fun deleteClip(id: Long)
+
+    @Query("SELECT payload FROM clip_part WHERE clip_id = :id AND position = :position")
+    suspend fun part(id: Long, position: Int): ByteArray?
 
     @Query("SELECT jpeg FROM photo WHERE photo_id = :id")
     suspend fun photo(id: Long): ByteArray?

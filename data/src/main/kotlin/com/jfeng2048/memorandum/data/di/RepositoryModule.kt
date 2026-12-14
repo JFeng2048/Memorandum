@@ -3,6 +3,8 @@ package com.jfeng2048.memorandum.di
 import com.jfeng2048.memorandum.data.repository.LocalEntryPhotos
 import com.jfeng2048.memorandum.data.local.prefs.AppPreferences
 import com.jfeng2048.memorandum.data.repository.LocalJournal
+import com.jfeng2048.memorandum.data.repository.LocalMedia
+import com.jfeng2048.memorandum.domain.repository.EntryMedia
 import com.jfeng2048.memorandum.domain.repository.Journal
 import com.jfeng2048.memorandum.domain.repository.ReadingSettings
 import com.jfeng2048.memorandum.domain.repository.EntryPhotos
@@ -19,6 +21,9 @@ import javax.inject.Singleton
 @Module
 @InstallIn(SingletonComponent::class)
 abstract class RepositoryModule {
+    @Binds
+    abstract fun bindEntryMedia(impl: LocalMedia): EntryMedia
+
     @Binds
     abstract fun bindJournal(impl: LocalJournal): Journal
 

@@ -1,6 +1,7 @@
 package com.jfeng2048.memorandum.navigation
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.navigation.NavHostController
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
@@ -21,8 +22,17 @@ import com.jfeng2048.memorandum.feature.relationship.RelationshipScreen
  */
 @Composable
 fun AppNavHost(
+    incoming: Pair<Long, String?>?,
+    onImportOpened: () -> Unit,
     navController: NavHostController = rememberNavController(),
 ) {
+    LaunchedEffect(incoming) {
+        incoming?.let { (person, uri) ->
+            navController.navigate(Routes.media(person))
+            navController.currentBackStackEntry?.savedStateHandle?.set("mediaUri", uri)
+            onImportOpened()
+        }
+    }
     NavHost(
         navController = navController,
         startDestination = Routes.HOME,
@@ -40,6 +50,15 @@ fun AppNavHost(
                 onManageRelationships = {
                     navController.navigate(Routes.RELATIONSHIPS)
                 },
+            )
+        }
+
+        composable(Routes.IMPORT, arguments = listOf(navArgument(Routes.ARG_PERSON_ID) { type = NavType.LongType })) { entry ->
+            EntryFormScreen(
+                onBack = { navController.popBackStack() },
+                onManageCategories = { navController.navigate(Routes.CATEGORIES) },
+                mediaFirst = true,
+                sharedUri = entry.savedStateHandle.get<String>("mediaUri"),
             )
         }
 

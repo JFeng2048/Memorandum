@@ -31,6 +31,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.foundation.horizontalScroll
 import com.jfeng2048.memorandum.core.designsystem.component.EntryPhoto
 import com.jfeng2048.memorandum.core.designsystem.component.PhotoViewer
+import com.jfeng2048.memorandum.core.designsystem.component.MediaClip
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -152,6 +153,7 @@ fun EntryCardOverlay(
                     }
                 }
 
+                current.clips.forEach { MediaClip(it) }
                 if (current.photoIds.isNotEmpty()) {
                     val preview = remember(current.id) { mutableStateOf<Int?>(null) }
                     Row(Modifier.padding(top = 14.dp).horizontalScroll(rememberScrollState())) {

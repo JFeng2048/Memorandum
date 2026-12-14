@@ -1,6 +1,12 @@
 package com.jfeng2048.memorandum
 
 import android.os.Bundle
+import android.content.Intent
+import android.net.Uri
+import com.jfeng2048.memorandum.core.navigation.Routes
+import com.jfeng2048.memorandum.core.designsystem.component.LocalMediaStore
+import com.jfeng2048.memorandum.domain.repository.EntryMedia
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.SideEffect
@@ -30,6 +36,32 @@ import dagger.hilt.android.AndroidEntryPoint
 class MainActivity : ComponentActivity() {
     @Inject lateinit var photos: EntryPhotos
     @Inject lateinit var settings: ReadingSettings
+    @Inject lateinit var media: EntryMedia
+    private val incoming = mutableStateOf<Pair<Long, String?>?>(null)
+
+    @Suppress("DEPRECATION")
+    private fun handle(intent: Intent) {
+        when (intent.action) {
+            Routes.ACTION_MEDIA -> {
+                val id = intent.getLongExtra(Routes.ARG_PERSON_ID, 0)
+                if (id > 0) incoming.value = id to null
+            }
+            Intent.ACTION_SEND -> {
+                val uri = runCatching {
+                    intent.getParcelableExtra<Uri>(Intent.EXTRA_STREAM) ?: intent.clipData?.getItemAt(0)?.uri
+                }.getOrNull()
+                if (uri?.scheme == "content" && (intent.type?.substringBefore('/') in listOf("audio", "video"))) {
+                    incoming.value = 0L to uri.toString()
+                } else android.widget.Toast.makeText(this, "没有可读取的音视频", android.widget.Toast.LENGTH_SHORT).show()
+            }
+        }
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        handle(intent)
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge(
             statusBarStyle = SystemBarStyle.light(
@@ -42,6 +74,7 @@ class MainActivity : ComponentActivity() {
             ),
         )
         super.onCreate(savedInstanceState)
+        if (savedInstanceState == null) handle(intent)
         setContent {
             val atmosphere = settings.atmosphere.collectAsState().value
             SideEffect {
@@ -51,9 +84,12 @@ class MainActivity : ComponentActivity() {
                 }
             }
             MemorandumTheme(Accent.from(settings.accent.collectAsState().value), atmosphere) {
-                CompositionLocalProvider(LocalPhotos provides photos) {
+                CompositionLocalProvider(LocalPhotos provides photos, LocalMediaStore provides media) {
                     Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
-                        AppNavHost()
+                        AppNavHost(
+                            incoming = incoming.value,
+                            onImportOpened = { incoming.value = null },
+                        )
                     }
                 }
             }

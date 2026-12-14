@@ -1,5 +1,6 @@
 package com.jfeng2048.memorandum.data.mapper
 
+import com.jfeng2048.memorandum.domain.repository.Clip
 
 import com.jfeng2048.memorandum.data.local.entity.CategoryEntity
 import com.jfeng2048.memorandum.data.local.entity.ConversationEntity
@@ -54,6 +55,7 @@ fun EntryWithCategory.toDomain(): PersonEntry = PersonEntry(
     category = category?.toDomain() ?: EntryCategory.Unknown,
     content = entry.content.orEmpty(),
     photoIds = photoIds.sorted(),
+    clips = clips.sortedBy { it.id }.map { Clip(it.id, it.video, it.duration, it.bytes) },
     createdAt = entry.createdAt,
     updatedAt = entry.updatedAt,
 )

@@ -218,6 +218,7 @@ fun FloatingPanel(
     onReadClipboard: () -> Unit,
     onSaveConversation: () -> Unit,
     onSaveEntry: () -> Unit,
+    onMedia: (Long) -> Unit,
     onQuickCreate: (String, String) -> Unit,
     onCollapse: () -> Unit,
 ) {
@@ -269,6 +270,7 @@ fun FloatingPanel(
                     onStateChange = onStateChange,
                     onReadClipboard = onReadClipboard,
                     onSave = if (state.kind == CollectKind.ENTRY) onSaveEntry else onSaveConversation,
+                    onMedia = onMedia,
                     onCollapse = onCollapse,
                 )
 
@@ -297,6 +299,7 @@ private fun ColumnScope.CollectMode(
     onStateChange: (FloatingPanelState) -> Unit,
     onReadClipboard: () -> Unit,
     onSave: () -> Unit,
+    onMedia: (Long) -> Unit,
     onCollapse: () -> Unit,
 ) {
     var query by remember { mutableStateOf("") }
@@ -396,7 +399,13 @@ private fun ColumnScope.CollectMode(
     }
 
     Spacer(Modifier.height(14.dp))
-    KindSwitcher(kind = state.kind) { onStateChange(state.copy(kind = it)) }
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Box(Modifier.weight(1f)) {
+            KindSwitcher(kind = state.kind) { onStateChange(state.copy(kind = it)) }
+        }
+        Spacer(Modifier.width(8.dp))
+        TextAction("＋ 音视频", enabled = selected != null) { selected?.let { onMedia(it.id) } }
+    }
     Spacer(Modifier.height(12.dp))
 
     if (isEntry) {

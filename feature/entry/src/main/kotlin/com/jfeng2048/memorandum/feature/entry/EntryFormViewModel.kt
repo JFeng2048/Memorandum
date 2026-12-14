@@ -7,6 +7,9 @@ import com.jfeng2048.memorandum.core.navigation.Routes
 import com.jfeng2048.memorandum.domain.model.EntryCategory
 import com.jfeng2048.memorandum.domain.repository.PersonRepository
 import com.jfeng2048.memorandum.domain.repository.EntryPhotos
+import com.jfeng2048.memorandum.domain.repository.EntryMedia
+import com.jfeng2048.memorandum.domain.repository.Clip
+import java.io.File
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
 import kotlinx.coroutines.channels.Channel
@@ -26,9 +29,10 @@ class EntryFormViewModel @Inject constructor(
     savedStateHandle: SavedStateHandle,
     private val repository: PersonRepository,
     private val photos: EntryPhotos,
+    private val media: EntryMedia,
 ) : ViewModel() {
 
-    private val personId: Long = savedStateHandle.get<Long>(Routes.ARG_PERSON_ID) ?: 0L
+    private var personId: Long = savedStateHandle.get<Long>(Routes.ARG_PERSON_ID) ?: 0L
     private val entryId: Long? = savedStateHandle.get<Long>(Routes.ARG_ENTRY_ID)
 
     private val _uiState = MutableStateFlow(
@@ -47,6 +51,17 @@ class EntryFormViewModel @Inject constructor(
     fun onEvent(event: EntryFormEvent) {
         if (_uiState.value.isSaving) return
         when (event) {
+            is EntryFormEvent.ChoosePerson -> {
+                if (_uiState.value.targets?.none { it.first == event.personId } != false) return
+                personId = event.personId
+                _uiState.update { it.copy(targets = null, isLoading = true) }
+                load()
+            }
+            is EntryFormEvent.ImportClip -> attach { media.importUri(event.uri) }
+            is EntryFormEvent.RemoveClip -> {
+                media.discard(event.clip)
+                _uiState.update { it.copy(clips = it.clips - event.clip) }
+            }
             is EntryFormEvent.Pick -> pick(event.uris)
             is EntryFormEvent.Remove -> _uiState.update { state ->
                 state.copy(photos = state.photos.filterIndexed { i, _ -> i != event.index })
@@ -65,6 +80,36 @@ class EntryFormViewModel @Inject constructor(
 
             EntryFormEvent.Save -> save()
         }
+    }
+
+    private var sharedHandled = false
+    fun shared(uri: String) {
+        if (sharedHandled) return
+        sharedHandled = true
+        attach { media.importUri(uri) }
+    }
+
+    fun recording(active: Boolean) { _uiState.update { it.copy(recording = active) } }
+    fun recorded(file: File) = attach { media.recorded(file) }
+
+    private fun attach(read: suspend () -> Clip) {
+        val state = _uiState.value
+        if (state.preparing || state.clips.size >= EntryMedia.LIMIT || state.isSaving) return
+        _uiState.update { it.copy(preparing = true, errorMessage = null) }
+        viewModelScope.launch {
+            runCatching { read() }.onSuccess { clip ->
+                _uiState.update { it.copy(clips = it.clips + clip, preparing = false) }
+            }.onFailure { error ->
+                val message = if (error.message?.contains("100 MB") == true) "单个文件不能超过 100 MB" else "无法读取音视频，请检查文件格式或访问权限"
+                _uiState.update { it.copy(preparing = false, errorMessage = message) }
+                _effects.send(EntryFormEffect.ShowToast(message))
+            }
+        }
+    }
+
+    override fun onCleared() {
+        _uiState.value.clips.forEach(media::discard)
+        super.onCleared()
     }
 
     private fun pick(uris: List<String>) {
@@ -97,6 +142,11 @@ class EntryFormViewModel @Inject constructor(
     private fun load() {
         viewModelScope.launch {
             runCatching {
+                if (personId == 0L) {
+                    val targets = repository.observePeople().first().map { it.id to it.name }
+                    _uiState.update { it.copy(isLoading = false, targets = targets) }
+                    return@launch
+                }
                 val person = repository.observePerson(personId).first()
                 val entry = entryId?.let { repository.getEntry(it) }
                 if (entryId != null) check(entry?.personId == personId) { "词条已不存在" }
@@ -105,6 +155,7 @@ class EntryFormViewModel @Inject constructor(
                 _uiState.update {
                     it.copy(
                         photos = saved,
+                        clips = entry?.clips.orEmpty(),
                         isLoading = false,
                         personName = person?.name.orEmpty(),
                         title = entry?.title.orEmpty(),
@@ -132,7 +183,7 @@ class EntryFormViewModel @Inject constructor(
         val state = _uiState.value
         val categoryId = state.categoryId ?: return
         if (!state.canSave) return
-        val title = state.title.trim().ifEmpty { "照片随记" }
+        val title = state.title.trim().ifEmpty { (state.clips.firstOrNull()?.label ?: "照片") + "随记" }
         viewModelScope.launch {
             _uiState.update { it.copy(isSaving = true, errorMessage = null) }
             runCatching {
@@ -141,6 +192,7 @@ class EntryFormViewModel @Inject constructor(
                         personId = personId,
                         title = title,
                         photos = state.photos,
+                        clips = state.clips,
                         categoryId = categoryId,
                         content = state.content.trim(),
                     )
@@ -149,6 +201,7 @@ class EntryFormViewModel @Inject constructor(
                         entryId = entryId,
                         title = title,
                         photos = state.photos,
+                        clips = state.clips,
                         categoryId = categoryId,
                         content = state.content.trim(),
                     )

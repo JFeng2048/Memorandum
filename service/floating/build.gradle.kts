@@ -6,6 +6,7 @@ plugins {
 }
 
 dependencies {
+    implementation(projects.core.navigation)
     implementation(projects.core.designsystem)
     implementation(projects.core.floatingtheme)
     implementation(projects.domain)

@@ -23,7 +23,7 @@ object DatabaseModule {
     @Singleton
     fun provideDatabase(@ApplicationContext context: Context): AppDatabase =
         Room.databaseBuilder(context, AppDatabase::class.java, AppDatabase.NAME)
-            .addMigrations(AppDatabase.ADD_PHOTOS, AppDatabase.ADD_JOURNAL)
+            .addMigrations(AppDatabase.ADD_PHOTOS, AppDatabase.ADD_JOURNAL, AppDatabase.ADD_MEDIA)
             // Demo 阶段允许版本升级时直接重建，避免维护迁移脚本
             .fallbackToDestructiveMigration(dropAllTables = true)
             .build()

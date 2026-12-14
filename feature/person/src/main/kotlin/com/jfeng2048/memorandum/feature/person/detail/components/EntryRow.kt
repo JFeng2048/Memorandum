@@ -77,7 +77,8 @@ fun EntryRow(
                 }
                 Spacer(Modifier.height(4.dp))
                 Text(
-                    text = "${entry.category.label} · ${DateFormats.formatUpdated(entry.updatedAt)}",
+                    text = "${entry.category.label} · ${DateFormats.formatUpdated(entry.updatedAt)}" +
+                        if (entry.clips.isEmpty()) "" else " · ${entry.clips.joinToString("、") { it.label }}",
                     fontSize = 11.5.sp,
                     color = Muted,
                 )

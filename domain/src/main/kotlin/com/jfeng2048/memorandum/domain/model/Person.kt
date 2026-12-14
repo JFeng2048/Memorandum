@@ -1,5 +1,7 @@
 package com.jfeng2048.memorandum.domain.model
 
+import com.jfeng2048.memorandum.domain.repository.Clip
+
 /**
  * 人物档案。entries 是这个人名下的全部词条，按更新时间倒序。
  * 时间字段统一用 epoch millis，展示时再格式化。
@@ -34,6 +36,7 @@ data class PersonEntry(
     val createdAt: Long,
     val updatedAt: Long,
     val photoIds: List<Long> = emptyList(),
+    val clips: List<Clip> = emptyList(),
 )
 
 enum class ConversationSource(val label: String) {

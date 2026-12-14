@@ -73,10 +73,15 @@ import com.jfeng2048.memorandum.domain.model.EntryCategory
 fun EntryFormScreen(
     onBack: () -> Unit,
     onManageCategories: () -> Unit,
+    mediaFirst: Boolean = false,
+    sharedUri: String? = null,
     viewModel: EntryFormViewModel = hiltViewModel(),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     var toast by remember { mutableStateOf<String?>(null) }
+    LaunchedEffect(sharedUri, state.personName) {
+        if (sharedUri != null && state.personName.isNotEmpty()) viewModel.shared(sharedUri)
+    }
 
     LaunchedEffect(viewModel) {
         viewModel.effects.collect { effect ->
@@ -107,6 +112,8 @@ fun EntryFormScreen(
 
             if (state.isLoading) {
                 LoadingView(modifier = Modifier.weight(1f))
+            } else if (state.targets != null) {
+                ImportTarget(state.targets.orEmpty()) { viewModel.onEvent(EntryFormEvent.ChoosePerson(it)) }
             } else {
                 Column(
                     modifier = Modifier
@@ -128,8 +135,9 @@ fun EntryFormScreen(
                         color = Muted,
                     )
 
+                    if (mediaFirst) MediaPicker(state, viewModel)
                     Spacer(Modifier.height(26.dp))
-                    SectionLabel(text = "名称 · 有照片时可留空")
+                    SectionLabel(text = "名称 · 有附件时可留空")
                     Spacer(Modifier.height(9.dp))
                     FormTextField(
                         value = state.title,
@@ -209,6 +217,7 @@ fun EntryFormScreen(
                     )
                     Spacer(Modifier.height(14.dp))
                     PhotoPicker(state, viewModel::onEvent)
+                    if (!mediaFirst) MediaPicker(state, viewModel)
 
                     state.errorMessage?.let { message ->
                         Spacer(Modifier.height(14.dp))
@@ -223,7 +232,7 @@ fun EntryFormScreen(
                     )
                     Spacer(Modifier.height(13.dp))
                     Text(
-                        text = "保存后回到 ${state.personName}，下次就不用再问一遍。",
+                        text = if (mediaFirst) "保存到 ${state.personName} 的档案" else "保存后回到 ${state.personName}，下次就不用再问一遍。",
                         fontSize = 11.5.sp,
                         color = Muted,
                     )
@@ -256,7 +265,7 @@ private fun PhotoPicker(state: EntryFormUiState, event: (EntryFormEvent) -> Unit
     Row(verticalAlignment = Alignment.CenterVertically) {
         SectionLabel("照片  ${state.photos.size} / ${EntryPhotos.LIMIT}", Modifier.weight(1f))
         if (left > 0) Text(if (state.preparing) "处理中…" else "＋ 添加照片", color = AppAccent,
-            modifier = Modifier.clickable(enabled = !state.preparing && !state.isSaving) {
+            modifier = Modifier.clickable(enabled = !state.preparing && !state.isSaving && !state.recording) {
                 val request = PickVisualMediaRequest(PickVisualMedia.ImageOnly)
                 if (left == 1) single.launch(request) else multiple.launch(request)
             }.padding(vertical = 12.dp))
