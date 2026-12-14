@@ -33,6 +33,7 @@ data class PersonEntry(
     val content: String,
     val createdAt: Long,
     val updatedAt: Long,
+    val photoIds: List<Long> = emptyList(),
 )
 
 enum class ConversationSource(val label: String) {

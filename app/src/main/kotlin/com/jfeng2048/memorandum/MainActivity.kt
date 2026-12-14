@@ -1,6 +1,7 @@
 package com.jfeng2048.memorandum
 
 import android.os.Bundle
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.SideEffect
 import androidx.core.view.WindowCompat
@@ -11,6 +12,8 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.ui.Modifier
 import com.jfeng2048.memorandum.core.designsystem.theme.Accent
 import com.jfeng2048.memorandum.domain.repository.ReadingSettings
+import com.jfeng2048.memorandum.core.designsystem.component.LocalPhotos
+import com.jfeng2048.memorandum.domain.repository.EntryPhotos
 import javax.inject.Inject
 import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
@@ -25,6 +28,7 @@ import dagger.hilt.android.AndroidEntryPoint
  */
 @AndroidEntryPoint
 class MainActivity : ComponentActivity() {
+    @Inject lateinit var photos: EntryPhotos
     @Inject lateinit var settings: ReadingSettings
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge(
@@ -47,8 +51,10 @@ class MainActivity : ComponentActivity() {
                 }
             }
             MemorandumTheme(Accent.from(settings.accent.collectAsState().value), atmosphere) {
-                Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
-                    AppNavHost()
+                CompositionLocalProvider(LocalPhotos provides photos) {
+                    Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
+                        AppNavHost()
+                    }
                 }
             }
         }

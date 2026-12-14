@@ -1,5 +1,9 @@
 package com.jfeng2048.memorandum.data.repository
 
+import androidx.room.withTransaction
+import com.jfeng2048.memorandum.data.local.AppDatabase
+import com.jfeng2048.memorandum.data.local.entity.PhotoEntity
+import com.jfeng2048.memorandum.domain.repository.EntryPhotos
 import com.jfeng2048.memorandum.data.local.dao.CategoryDao
 import com.jfeng2048.memorandum.data.local.dao.ConversationDao
 import com.jfeng2048.memorandum.data.local.dao.EntryDao
@@ -30,6 +34,7 @@ import kotlinx.coroutines.flow.map
 
 @Singleton
 class PersonRepositoryImpl @Inject constructor(
+    private val database: AppDatabase,
     private val personDao: PersonDao,
     private val relationshipDao: RelationshipDao,
     private val categoryDao: CategoryDao,
@@ -184,7 +189,8 @@ class PersonRepositoryImpl @Inject constructor(
         title: String,
         categoryId: Long,
         content: String,
-    ): Long {
+        photos: List<ByteArray>,
+    ): Long = database.withTransaction {
         val now = System.currentTimeMillis()
         val entryId = entryDao.insert(
             EntryEntity(
@@ -196,8 +202,9 @@ class PersonRepositoryImpl @Inject constructor(
                 updatedAt = now,
             ),
         )
+        insertPhotos(entryId, photos)
         personDao.touch(personId, now)
-        return entryId
+        entryId
     }
 
     override suspend fun updateEntry(
@@ -205,8 +212,9 @@ class PersonRepositoryImpl @Inject constructor(
         title: String,
         categoryId: Long,
         content: String,
-    ) {
-        val existing = entryDao.findById(entryId) ?: return
+        photos: List<ByteArray>,
+    ) = database.withTransaction {
+        val existing = checkNotNull(entryDao.findById(entryId)) { "词条已删除" }
         val now = System.currentTimeMillis()
         entryDao.update(
             existing.copy(
@@ -216,7 +224,16 @@ class PersonRepositoryImpl @Inject constructor(
                 updatedAt = now,
             ),
         )
+        entryDao.deletePhotos(entryId)
+        insertPhotos(entryId, photos)
         personDao.touch(existing.personId, now)
+    }
+
+    private suspend fun insertPhotos(entryId: Long, photos: List<ByteArray>) {
+        require(photos.size <= EntryPhotos.LIMIT && photos.all { it.size in 1..EntryPhotos.MAX_BYTES })
+        if (photos.isNotEmpty()) {
+            entryDao.insertPhotos(photos.map { PhotoEntity(entryId = entryId, jpeg = it) })
+        }
     }
 
     override suspend fun deleteEntry(entryId: Long) {

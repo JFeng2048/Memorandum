@@ -1,5 +1,17 @@
 package com.jfeng2048.memorandum.feature.entry
 
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.PickVisualMediaRequest
+import androidx.activity.result.contract.ActivityResultContracts.PickMultipleVisualMedia
+import androidx.activity.result.contract.ActivityResultContracts.PickVisualMedia
+import androidx.compose.foundation.layout.size
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import com.jfeng2048.memorandum.core.designsystem.component.EntryPhoto
+import com.jfeng2048.memorandum.core.designsystem.component.PhotoViewer
+import com.jfeng2048.memorandum.domain.repository.EntryPhotos
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -117,7 +129,7 @@ fun EntryFormScreen(
                     )
 
                     Spacer(Modifier.height(26.dp))
-                    SectionLabel(text = "名称 · 必填")
+                    SectionLabel(text = "名称 · 有照片时可留空")
                     Spacer(Modifier.height(9.dp))
                     FormTextField(
                         value = state.title,
@@ -193,8 +205,10 @@ fun EntryFormScreen(
                         onValueChange = { viewModel.onEvent(EntryFormEvent.ContentChanged(it)) },
                         placeholder = "具体的细节，越具体越有用。",
                         singleLine = false,
-                        minLines = 6,
+                        minLines = 3,
                     )
+                    Spacer(Modifier.height(14.dp))
+                    PhotoPicker(state, viewModel::onEvent)
 
                     state.errorMessage?.let { message ->
                         Spacer(Modifier.height(14.dp))
@@ -225,6 +239,42 @@ fun EntryFormScreen(
                 .align(Alignment.BottomCenter)
                 .padding(bottom = 44.dp),
         )
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun PhotoPicker(state: EntryFormUiState, event: (EntryFormEvent) -> Unit) {
+    var preview by remember { mutableStateOf<Int?>(null) }
+    val left = EntryPhotos.LIMIT - state.photos.size
+    val single = rememberLauncherForActivityResult(PickVisualMedia()) { uri ->
+        uri?.let { event(EntryFormEvent.Pick(listOf(it.toString()))) }
+    }
+    val multiple = rememberLauncherForActivityResult(PickMultipleVisualMedia(maxOf(2, left))) { uris ->
+        event(EntryFormEvent.Pick(uris.map { it.toString() }))
+    }
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        SectionLabel("照片  ${state.photos.size} / ${EntryPhotos.LIMIT}", Modifier.weight(1f))
+        if (left > 0) Text(if (state.preparing) "处理中…" else "＋ 添加照片", color = AppAccent,
+            modifier = Modifier.clickable(enabled = !state.preparing && !state.isSaving) {
+                val request = PickVisualMediaRequest(PickVisualMedia.ImageOnly)
+                if (left == 1) single.launch(request) else multiple.launch(request)
+            }.padding(vertical = 12.dp))
+    }
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        state.photos.forEachIndexed { i, data ->
+            Box {
+                EntryPhoto(Modifier.size(72.dp).clickable { preview = i }, bytes = data)
+                IconButton(onClick = { event(EntryFormEvent.Remove(i)) }, modifier = Modifier.align(Alignment.TopEnd).size(32.dp)) {
+                    Icon(Icons.Default.Close, "移除第 ${i + 1} 张", Modifier.background(Canvas, CircleShape).size(18.dp), tint = Ink)
+                }
+            }
+        }
+    }
+    preview?.let { index ->
+        PhotoViewer(state.photos.size, index, { preview = null }) { i ->
+            EntryPhoto(Modifier.fillMaxSize(), bytes = state.photos[i], sample = 1, fit = true)
+        }
     }
 }
 

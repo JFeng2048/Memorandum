@@ -1,5 +1,6 @@
 package com.jfeng2048.memorandum.data.mapper
 
+
 import com.jfeng2048.memorandum.data.local.entity.CategoryEntity
 import com.jfeng2048.memorandum.data.local.entity.ConversationEntity
 import com.jfeng2048.memorandum.data.local.entity.RelationshipEntity
@@ -52,6 +53,7 @@ fun EntryWithCategory.toDomain(): PersonEntry = PersonEntry(
     title = entry.title,
     category = category?.toDomain() ?: EntryCategory.Unknown,
     content = entry.content.orEmpty(),
+    photoIds = photoIds.sorted(),
     createdAt = entry.createdAt,
     updatedAt = entry.updatedAt,
 )

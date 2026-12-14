@@ -6,10 +6,20 @@ import androidx.room.Query
 import androidx.room.Transaction
 import androidx.room.Update
 import com.jfeng2048.memorandum.data.local.entity.EntryEntity
+import com.jfeng2048.memorandum.data.local.entity.PhotoEntity
 import com.jfeng2048.memorandum.data.local.relation.EntryWithCategory
 
 @Dao
 interface EntryDao {
+
+    @Query("SELECT jpeg FROM photo WHERE photo_id = :id")
+    suspend fun photo(id: Long): ByteArray?
+
+    @Insert
+    suspend fun insertPhotos(photos: List<PhotoEntity>)
+
+    @Query("DELETE FROM photo WHERE entry_id = :entryId")
+    suspend fun deletePhotos(entryId: Long)
 
     @Transaction
     @Query("SELECT * FROM entry WHERE entry_id = :entryId")

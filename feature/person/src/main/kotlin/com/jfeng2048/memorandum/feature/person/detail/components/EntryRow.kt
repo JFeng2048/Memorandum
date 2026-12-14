@@ -5,6 +5,8 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.size
+import com.jfeng2048.memorandum.core.designsystem.component.EntryPhoto
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -79,6 +81,9 @@ fun EntryRow(
                     fontSize = 11.5.sp,
                     color = Muted,
                 )
+            }
+            entry.photoIds.firstOrNull()?.let {
+                EntryPhoto(Modifier.padding(horizontal = 10.dp).size(52.dp), id = it)
             }
             Text(
                 text = "›",

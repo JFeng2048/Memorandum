@@ -27,6 +27,10 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.foundation.horizontalScroll
+import com.jfeng2048.memorandum.core.designsystem.component.EntryPhoto
+import com.jfeng2048.memorandum.core.designsystem.component.PhotoViewer
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -87,6 +91,7 @@ fun EntryCardOverlay(
                     .shadow(24.dp, RoundedCornerShape(16.dp))
                     .clip(RoundedCornerShape(16.dp))
                     .background(Canvas)
+                    .verticalScroll(rememberScrollState())
                     .clickable(
                         interactionSource = remember { MutableInteractionSource() },
                         indication = null,
@@ -147,6 +152,20 @@ fun EntryCardOverlay(
                     }
                 }
 
+                if (current.photoIds.isNotEmpty()) {
+                    val preview = remember(current.id) { mutableStateOf<Int?>(null) }
+                    Row(Modifier.padding(top = 14.dp).horizontalScroll(rememberScrollState())) {
+                        current.photoIds.forEachIndexed { i, id ->
+                            EntryPhoto(Modifier.size(88.dp).clickable { preview.value = i }, id = id)
+                            Spacer(Modifier.width(6.dp))
+                        }
+                    }
+                    preview.value?.let { index ->
+                        PhotoViewer(current.photoIds.size, index, { preview.value = null }) { i ->
+                            EntryPhoto(Modifier.fillMaxSize(), id = current.photoIds[i], sample = 1, fit = true)
+                        }
+                    }
+                }
                 Spacer(Modifier.height(16.dp))
                 Text(
                     text = "建档 ${DateFormats.formatFull(current.createdAt)}  →  更新 ${

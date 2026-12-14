@@ -2,6 +2,9 @@ package com.jfeng2048.memorandum.data.local
 
 import androidx.room.Database
 import androidx.room.RoomDatabase
+import androidx.room.migration.Migration
+import androidx.sqlite.db.SupportSQLiteDatabase
+import com.jfeng2048.memorandum.data.local.entity.PhotoEntity
 import com.jfeng2048.memorandum.data.local.dao.CategoryDao
 import com.jfeng2048.memorandum.data.local.dao.ConversationDao
 import com.jfeng2048.memorandum.data.local.dao.EntryDao
@@ -21,9 +24,10 @@ import com.jfeng2048.memorandum.data.local.entity.RelationshipEntity
         PersonRelationshipCrossRef::class,
         CategoryEntity::class,
         EntryEntity::class,
+        PhotoEntity::class,
         ConversationEntity::class,
     ],
-    version = 6,
+    version = 7,
     exportSchema = false,
 )
 abstract class AppDatabase : RoomDatabase() {
@@ -35,5 +39,16 @@ abstract class AppDatabase : RoomDatabase() {
 
     companion object {
         const val NAME = "memorandum.db"
+
+        val ADD_PHOTOS = object : Migration(6, 7) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("""CREATE TABLE photo (
+                    photo_id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
+                    entry_id INTEGER NOT NULL, jpeg BLOB NOT NULL,
+                    FOREIGN KEY(entry_id) REFERENCES entry(entry_id) ON DELETE CASCADE
+                )""")
+                db.execSQL("CREATE INDEX index_photo_entry_id ON photo(entry_id)")
+            }
+        }
     }
 }
