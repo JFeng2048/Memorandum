@@ -239,6 +239,8 @@ private fun HomeContent(
     onCreatePerson: () -> Unit,
     onRetry: () -> Unit,
 ) {
+    var compact by rememberSaveable { mutableStateOf(false) }
+    var planets by rememberSaveable { mutableStateOf(false) }
     Box(Modifier.fillMaxSize()) {
         Column(modifier = Modifier.fillMaxSize()) {
             Column(modifier = Modifier.padding(horizontal = 22.dp)) {
@@ -248,9 +250,18 @@ private fun HomeContent(
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Text("人物簿", Modifier.weight(1f), style = MaterialTheme.typography.headlineMedium, color = Ink)
+                    Text(if (planets) "关系星球" else "人物簿", Modifier.weight(1f), style = MaterialTheme.typography.headlineMedium, color = Ink)
                     if (state.totalPeople > 1) IconButton(onClick = onRandom) {
                         Icon(painterResource(R.drawable.lucide_shuffle), "随便翻翻", Modifier.size(19.dp))
+                    }
+                    TextButton({ planets = !planets }) {
+                        Icon(painterResource(if (planets) R.drawable.lucide_images else R.drawable.lucide_orbit), null, Modifier.size(18.dp))
+                        Spacer(Modifier.width(5.dp))
+                        Text(if (planets) "人物簿" else "关系星球", fontSize = 13.sp)
+                    }
+                    if (!planets) IconButton({ compact = !compact }) {
+                        if (compact) Icon(painterResource(R.drawable.lucide_layout_grid), "切换到相片墙", tint = Ink)
+                        else Icon(Icons.AutoMirrored.Outlined.List, "切换到列表", tint = Ink)
                     }
                 }
 
@@ -287,6 +298,8 @@ private fun HomeContent(
 
                     state.isLoading -> LoadingView()
 
+                    planets && state.people.isNotEmpty() -> RelationshipPlanets(state.people, onOpenPerson)
+                    !compact && state.people.isNotEmpty() -> PeopleWall(state.people, onOpenPerson)
                     else -> PeopleList(state = state, onOpenPerson = onOpenPerson)
                 }
             }

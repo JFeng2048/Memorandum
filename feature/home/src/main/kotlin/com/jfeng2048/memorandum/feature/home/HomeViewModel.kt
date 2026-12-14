@@ -155,6 +155,8 @@ class HomeViewModel @Inject constructor(
                     name = person.name,
                     relationships = person.relationships,
                     bio = person.bio,
+                    coverId = person.entries.firstNotNullOfOrNull { it.photoIds.firstOrNull() },
+                    lastNote = person.entries.firstOrNull()?.title.orEmpty(),
                     entryCount = person.entryCount,
                     conversationCount = person.conversationCount,
                     matchedConversation = trimmedQuery.isNotEmpty() &&

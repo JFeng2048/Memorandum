@@ -26,6 +26,8 @@ data class PersonCardUi(
     val name: String,
     val relationships: List<Relationship>,
     val bio: String,
+    val coverId: Long?,
+    val lastNote: String,
     val entryCount: Int,
     val conversationCount: Int = 0,
     val matchedConversation: Boolean = false,

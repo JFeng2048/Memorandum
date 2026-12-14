@@ -17,12 +17,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.jfeng2048.memorandum.core.designsystem.component.CategoryDot
 import com.jfeng2048.memorandum.core.designsystem.component.PersonAvatar
-import com.jfeng2048.memorandum.core.designsystem.theme.ChevronGrey
 import com.jfeng2048.memorandum.core.designsystem.theme.Hairline
 import com.jfeng2048.memorandum.core.designsystem.theme.Ink
 import com.jfeng2048.memorandum.core.designsystem.theme.Muted
@@ -49,26 +50,35 @@ fun PersonRow(
             modifier = Modifier
                 .fillMaxWidth()
                 .clickable(onClick = onClick)
-                .padding(vertical = 12.dp),
+                .padding(vertical = 15.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             PersonAvatar(
                 name = person.name,
                 relationship = primary,
-                size = 44.dp,
+                size = 48.dp,
             )
             Spacer(Modifier.width(13.dp))
             Column(modifier = Modifier.weight(1f)) {
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                    Text(person.name, Modifier.weight(1f, fill = false), fontFamily = FontFamily.Serif,
+                        fontSize = 18.sp, fontWeight = FontWeight.Bold, color = Ink,
+                        maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Spacer(Modifier.width(9.dp))
+                    Text(person.relationships.joinToString(" · ") { it.name },
+                        Modifier.widthIn(max = 92.dp).background(tint.background, RoundedCornerShape(5.dp))
+                            .padding(horizontal = 6.dp, vertical = 2.dp), color = tint.foreground,
+                        fontSize = 11.sp, lineHeight = 15.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                }
+                Spacer(Modifier.height(4.dp))
                 Text(
-                    text = person.name,
-                    fontSize = 16.5.sp,
-                    fontWeight = FontWeight.SemiBold,
-                    color = Ink,
-                )
-                Spacer(Modifier.height(3.dp))
-                Text(
-                    text = person.bio.ifBlank { "还没有写简介" },
-                    fontSize = 12.sp,
+                    text = person.bio.ifBlank {
+                        buildList {
+                            if (person.entryCount > 0) add("${person.entryCount} 条词条")
+                            if (person.conversationCount > 0) add("${person.conversationCount} 段对话")
+                        }.joinToString("  ·  ").ifEmpty { "还没有记录" }
+                    },
+                    fontSize = 13.sp,
                     color = TextSecondary,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
@@ -106,32 +116,16 @@ fun PersonRow(
                             .padding(horizontal = 7.dp, vertical = 3.dp),
                     )
                 }
-                Spacer(Modifier.height(4.dp))
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(
-                        text = person.relationships.joinToString(" · ") { it.name },
-                        fontSize = 11.sp,
-                        fontWeight = FontWeight.SemiBold,
-                        color = tint.foreground,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                        modifier = Modifier.weight(1f, fill = false),
-                    )
-                    Text(
-                        text = " · ${person.entryCount} 词条 · ${person.conversationCount} 对话 · ${DateFormats.formatUpdated(person.updatedAt)}",
-                        fontSize = 11.sp,
-                        color = Muted,
-                    )
-                }
             }
             Text(
-                text = "›",
-                fontSize = 18.sp,
-                color = ChevronGrey,
+                text = DateFormats.formatUpdated(person.updatedAt),
+                modifier = Modifier.align(Alignment.Top).padding(start = 8.dp, top = 3.dp),
+                fontSize = 12.sp,
+                color = Muted,
             )
         }
         if (showDivider) {
-            HorizontalDivider(color = Hairline)
+            HorizontalDivider(Modifier.padding(start = 61.dp), color = Hairline)
         }
     }
 }
