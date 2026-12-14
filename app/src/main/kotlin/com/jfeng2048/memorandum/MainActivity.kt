@@ -4,6 +4,7 @@ import android.os.Bundle
 import android.content.Intent
 import android.net.Uri
 import com.jfeng2048.memorandum.core.navigation.Routes
+import com.jfeng2048.memorandum.core.navigation.WidgetTarget
 import com.jfeng2048.memorandum.core.designsystem.component.LocalMediaStore
 import com.jfeng2048.memorandum.domain.repository.EntryMedia
 import androidx.compose.runtime.mutableStateOf
@@ -37,11 +38,15 @@ class MainActivity : ComponentActivity() {
     @Inject lateinit var photos: EntryPhotos
     @Inject lateinit var settings: ReadingSettings
     @Inject lateinit var media: EntryMedia
+    private val widget = mutableStateOf<WidgetTarget?>(null)
     private val incoming = mutableStateOf<Pair<Long, String?>?>(null)
 
     @Suppress("DEPRECATION")
     private fun handle(intent: Intent) {
         when (intent.action) {
+            DailyWidget.OPEN -> widget.value = WidgetTarget.MOMENTS
+            DailyWidget.DRAW -> widget.value = WidgetTarget.BOOK
+            DailyWidget.MOOD -> widget.value = WidgetTarget.MOOD
             Routes.ACTION_MEDIA -> {
                 val id = intent.getLongExtra(Routes.ARG_PERSON_ID, 0)
                 if (id > 0) incoming.value = id to null
@@ -87,8 +92,11 @@ class MainActivity : ComponentActivity() {
                 CompositionLocalProvider(LocalPhotos provides photos, LocalMediaStore provides media) {
                     Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
                         AppNavHost(
+                            widget = widget.value,
+                            onWidgetOpened = { widget.value = null },
                             incoming = incoming.value,
                             onImportOpened = { incoming.value = null },
+                            onPinWidget = { DailyWidget.pin(this@MainActivity) },
                         )
                     }
                 }

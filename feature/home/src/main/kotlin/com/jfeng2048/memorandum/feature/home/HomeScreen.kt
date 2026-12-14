@@ -100,16 +100,21 @@ import com.jfeng2048.memorandum.core.designsystem.theme.TextSecondary
 import com.jfeng2048.memorandum.core.designsystem.theme.TrackGrey
 import com.jfeng2048.memorandum.core.designsystem.theme.relationshipTint
 import com.jfeng2048.memorandum.domain.model.HomeSort
+import com.jfeng2048.memorandum.core.navigation.WidgetTarget
 import com.jfeng2048.memorandum.domain.model.Relationship
 import com.jfeng2048.memorandum.feature.home.components.PersonRow
 
 @Composable
 fun HomeScreen(
+    widgetPreview: @Composable (FloatingTheme) -> Unit,
     onOpenPerson: (Long) -> Unit,
     onCreatePerson: () -> Unit,
     onManageRelationships: () -> Unit,
     onManageCategories: () -> Unit,
+    onPinWidget: () -> Unit,
     onOpenEntry: (Long, Long) -> Unit,
+    widget: WidgetTarget?,
+    onWidgetOpened: () -> Unit,
     viewModel: HomeViewModel = hiltViewModel(),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
@@ -175,6 +180,12 @@ fun HomeScreen(
             }
     }
     var tab by rememberSaveable { mutableIntStateOf(0) }
+    LaunchedEffect(widget) {
+        if (widget != null) {
+            tab = if (widget == WidgetTarget.BOOK) 2 else 1
+            if (widget == WidgetTarget.BOOK) onWidgetOpened()
+        }
+    }
     BackHandler(tab != 0) { tab = 0 }
     val holder = rememberSaveableStateHolder()
     val base = MaterialTheme.colorScheme.background
@@ -193,7 +204,7 @@ fun HomeScreen(
                         onCreatePerson = onCreatePerson,
                         onRetry = { viewModel.onEvent(HomeEvent.Retry) },
                     )
-                    1 -> MomentsScreen(selectedTheme, onOpenEntry)
+                    1 -> MomentsScreen(selectedTheme, onOpenEntry, widget, onWidgetOpened)
                     2 -> AnswerBookScreen()
                     else -> Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(22.dp)) {
                         Text("设置", style = MaterialTheme.typography.headlineMedium, color = Ink)
@@ -204,6 +215,17 @@ fun HomeScreen(
                         FloatingAssistantCard(floatingEnabled, selectedTheme, viewModel.allThemes, toggle, viewModel::selectTheme)
                         Spacer(Modifier.height(22.dp))
                         HorizontalDivider(color = Hairline)
+                        Row(Modifier.padding(top = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+                            Text("桌面小组件", Modifier.weight(1f), style = MaterialTheme.typography.titleMedium, color = Ink)
+                            TextButton(onClick = onPinWidget) {
+                                Icon(Icons.Outlined.Add, null, Modifier.size(18.dp))
+                                Text("添加到桌面")
+                            }
+                        }
+                        Box(Modifier.fillMaxWidth().background(TrackGrey, RoundedCornerShape(12.dp)).padding(14.dp)) {
+                            widgetPreview(selectedTheme)
+                        }
+                        Spacer(Modifier.height(26.dp))
                         Text("整理与数据", style = MaterialTheme.typography.titleMedium, color = Ink)
                         Spacer(Modifier.height(6.dp))
                         SettingRow(Icons.Outlined.Person, "人物关系", "${state.relationships.size} 种", onManageRelationships)

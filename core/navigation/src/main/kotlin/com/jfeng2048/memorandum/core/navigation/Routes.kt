@@ -28,3 +28,5 @@ object Routes {
     fun entryEdit(personId: Long, entryId: Long): String =
         "person/$personId/entry/$entryId/edit"
 }
+
+enum class WidgetTarget { MOMENTS, MOOD, BOOK }

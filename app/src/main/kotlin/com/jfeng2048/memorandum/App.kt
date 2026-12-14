@@ -4,6 +4,11 @@ import android.app.Application
 import android.util.Log
 import com.jfeng2048.memorandum.service.floating.AppForeground
 import com.jfeng2048.memorandum.domain.repository.PersonRepository
+import com.jfeng2048.memorandum.domain.repository.FloatingSettings
+import kotlinx.coroutines.flow.drop
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
+import com.jfeng2048.memorandum.domain.repository.ReadingSettings
 import dagger.hilt.android.HiltAndroidApp
 import javax.inject.Inject
 import kotlinx.coroutines.CoroutineScope
@@ -20,6 +25,8 @@ class App : Application() {
 
     @Inject
     lateinit var personRepository: PersonRepository
+    @Inject lateinit var settings: FloatingSettings
+    @Inject lateinit var reading: ReadingSettings
 
     private val appScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
@@ -27,6 +34,13 @@ class App : Application() {
         super.onCreate()
         installCrashLogger()
         AppForeground.register(this)
+        appScope.launch {
+            combine(settings.themeIdFlow, reading.accent, reading.atmosphere) { theme, color, options ->
+                Triple(theme, color, options.night)
+            }.distinctUntilChanged().drop(1).collect { (theme, color, night) ->
+                DailyWidget.refresh(this@App, theme, color, night)
+            }
+        }
         appScope.launch {
             runCatching { personRepository.seedIfNeeded() }
                 .onFailure { Log.e(TAG, "写入演示数据失败", it) }

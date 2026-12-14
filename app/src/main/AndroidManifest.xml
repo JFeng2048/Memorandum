@@ -15,6 +15,12 @@
         android:roundIcon="@mipmap/ic_launcher_round"
         android:supportsRtl="true"
         android:theme="@style/Theme.Memorandum">
+        <receiver android:name=".DailyWidget" android:exported="false" android:label="拾光 · 每日一问">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/daily_widget" />
+        </receiver>
         <activity
             android:name=".MainActivity"
             android:launchMode="singleTop"

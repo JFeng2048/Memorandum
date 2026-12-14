@@ -1,0 +1,33 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/widget" android:layout_width="match_parent" android:layout_height="match_parent"
+    android:orientation="vertical" android:background="@drawable/widget_paper">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1"
+        android:gravity="center_vertical" android:paddingStart="12dp" android:paddingEnd="14dp">
+        <FrameLayout android:id="@+id/widget_stamp" android:layout_width="52dp" android:layout_height="54dp"
+            android:layout_marginEnd="10dp">
+            <FrameLayout android:layout_gravity="center" android:layout_width="44dp" android:layout_height="48dp"
+                android:rotation="-7" android:background="@drawable/paper_stamp">
+                <ImageView android:id="@+id/widget_pet" android:layout_width="29dp" android:layout_height="29dp"
+                    android:layout_gravity="center" android:scaleType="fitCenter" />
+            </FrameLayout>
+        </FrameLayout>
+        <LinearLayout android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:orientation="vertical">
+            <LinearLayout android:id="@+id/widget_heading" android:layout_width="match_parent" android:layout_height="wrap_content">
+                <TextView android:id="@+id/widget_date" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content"
+                    android:text="拾光 · 每日一问" android:maxLines="1" android:ellipsize="end" android:textColor="#6E727B" android:textSize="12sp" />
+                <TextView android:id="@+id/widget_action" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                    android:text="写一句  →" android:textColor="#3478F6" android:textSize="12sp" />
+            </LinearLayout>
+            <TextView android:id="@+id/prompt" android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:layout_marginTop="3dp" android:maxLines="2" android:ellipsize="end" android:breakStrategy="balanced"
+                android:textStyle="bold" android:text="今天谁让你笑了一下？" android:textColor="#1D1D1F" android:textSize="15sp" />
+        </LinearLayout>
+    </LinearLayout>
+    <LinearLayout android:id="@+id/widget_tools" android:layout_width="match_parent" android:layout_height="42dp"
+        android:visibility="gone" android:background="#F7F7FA" android:layout_margin="4dp">
+        <TextView android:id="@+id/widget_mood" android:layout_width="0dp" android:layout_weight="1" android:layout_height="match_parent"
+            android:text="记录心情" android:textSize="13sp" android:gravity="center" android:textColor="#4C4F57" />
+        <TextView android:id="@+id/widget_book" android:layout_width="0dp" android:layout_weight="1" android:layout_height="match_parent"
+            android:text="抽个答案" android:textSize="13sp" android:gravity="center" android:textColor="#4C4F57" />
+    </LinearLayout>
+</LinearLayout>

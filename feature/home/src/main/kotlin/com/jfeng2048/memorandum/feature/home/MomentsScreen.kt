@@ -49,13 +49,15 @@ import com.jfeng2048.memorandum.core.floatingtheme.PetState
 import com.jfeng2048.memorandum.core.floatingtheme.R as ThemeR
 import com.jfeng2048.memorandum.core.util.DateFormats
 import com.jfeng2048.memorandum.domain.usecase.DailyPrompt
+import com.jfeng2048.memorandum.core.navigation.WidgetTarget
 import kotlinx.coroutines.delay
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 
 @Composable
-internal fun MomentsScreen(theme: FloatingTheme, open: (Long, Long) -> Unit, vm: MomentsViewModel = hiltViewModel()) {
+internal fun MomentsScreen(theme: FloatingTheme, open: (Long, Long) -> Unit, widget: WidgetTarget?,
+    consumed: () -> Unit, vm: MomentsViewModel = hiltViewModel()) {
     val state by vm.uiState.collectAsStateWithLifecycle()
     val day by produceState(DailyPrompt.day()) {
         while (true) {
@@ -66,6 +68,15 @@ internal fun MomentsScreen(theme: FloatingTheme, open: (Long, Long) -> Unit, vm:
     var offset by rememberSaveable(day) { mutableIntStateOf(0) }
     var section by rememberSaveable { mutableIntStateOf(0) }
     val scroll = androidx.compose.foundation.lazy.rememberLazyListState()
+    LaunchedEffect(widget) {
+        if (widget == WidgetTarget.MOOD || widget == WidgetTarget.MOMENTS) {
+            section = if (widget == WidgetTarget.MOOD) 2 else 0
+            offset = 0
+            scroll.scrollToItem(0)
+            if (widget == WidgetTarget.MOMENTS && state.question == null) vm.compose(DailyPrompt.question(day))
+            consumed()
+        }
+    }
     val photosOnly = section == 1
     var preview by remember { mutableStateOf<Int?>(null) }
     val question = DailyPrompt.question(day, offset)

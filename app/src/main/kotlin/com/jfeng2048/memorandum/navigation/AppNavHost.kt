@@ -2,6 +2,7 @@ package com.jfeng2048.memorandum.navigation
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import com.jfeng2048.memorandum.core.navigation.WidgetTarget
 import androidx.navigation.NavHostController
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
@@ -9,6 +10,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import com.jfeng2048.memorandum.core.navigation.Routes
+import com.jfeng2048.memorandum.DailyWidget
 import com.jfeng2048.memorandum.feature.category.CategoryScreen
 import com.jfeng2048.memorandum.feature.person.detail.DetailScreen
 import com.jfeng2048.memorandum.feature.entry.EntryFormScreen
@@ -22,8 +24,11 @@ import com.jfeng2048.memorandum.feature.relationship.RelationshipScreen
  */
 @Composable
 fun AppNavHost(
+    widget: WidgetTarget?,
+    onWidgetOpened: () -> Unit,
     incoming: Pair<Long, String?>?,
     onImportOpened: () -> Unit,
+    onPinWidget: () -> Unit,
     navController: NavHostController = rememberNavController(),
 ) {
     LaunchedEffect(incoming) {
@@ -33,12 +38,21 @@ fun AppNavHost(
             onImportOpened()
         }
     }
+    LaunchedEffect(widget) {
+        if (widget != null && navController.currentDestination?.route != Routes.HOME) {
+            navController.navigate(Routes.HOME) { launchSingleTop = true }
+        }
+    }
     NavHost(
         navController = navController,
         startDestination = Routes.HOME,
     ) {
         composable(Routes.HOME) {
             HomeScreen(
+                widgetPreview = { DailyWidget.Preview(it) },
+                widget = widget,
+                onWidgetOpened = onWidgetOpened,
+                onPinWidget = onPinWidget,
                 onManageCategories = { navController.navigate(Routes.CATEGORIES) },
                 onOpenEntry = { person, entry -> navController.navigate(Routes.openEntry(person, entry)) },
                 onOpenPerson = { personId ->
