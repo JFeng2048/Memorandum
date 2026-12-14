@@ -1,6 +1,8 @@
 package com.jfeng2048.memorandum.core.designsystem.theme
 
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.lerp
+import androidx.compose.runtime.Composable
 import com.jfeng2048.memorandum.domain.model.EntryCategory
 import com.jfeng2048.memorandum.domain.model.Relationship
 
@@ -26,11 +28,15 @@ private val relationshipPalette = listOf(
     Tint(Color(0xFFFBE6EF), Color(0xFF9C3D65)),
 )
 
+@Composable
 fun relationshipTint(colorIndex: Int): Tint {
     val index = Math.floorMod(colorIndex, relationshipPalette.size)
-    return relationshipPalette[index]
+    val tint = relationshipPalette[index]
+    if (!LocalNight.current) return tint
+    return Tint(lerp(NightPaper, tint.foreground, .33f), lerp(tint.foreground, tint.background, .79f))
 }
 
+@Composable
 fun relationshipTint(relationship: Relationship): Tint = relationshipTint(relationship.colorIndex)
 
 /**
@@ -49,9 +55,11 @@ private val categoryPalette = listOf(
     Color(0xFF8A8F9B),
 )
 
+@Composable
 fun categoryColor(colorIndex: Int): Color {
     val index = Math.floorMod(colorIndex, categoryPalette.size)
-    return categoryPalette[index]
+    return if (LocalNight.current) lerp(categoryPalette[index], BookPaper, .55f) else categoryPalette[index]
 }
 
+@Composable
 fun categoryColor(category: EntryCategory): Color = categoryColor(category.colorIndex)

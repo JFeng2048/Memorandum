@@ -36,7 +36,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.jfeng2048.memorandum.core.designsystem.component.CategoryDot
-import com.jfeng2048.memorandum.core.designsystem.theme.BrandBlue
+import com.jfeng2048.memorandum.core.designsystem.theme.AppAccent
 import com.jfeng2048.memorandum.core.designsystem.theme.Canvas
 import com.jfeng2048.memorandum.core.designsystem.theme.DangerRed
 import com.jfeng2048.memorandum.core.designsystem.theme.Hairline
@@ -165,7 +165,7 @@ fun EntryCardOverlay(
                     modifier = Modifier.fillMaxWidth(),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    CardAction(text = "编辑", color = BrandBlue) { onEdit(current) }
+                    CardAction(text = "编辑", color = AppAccent) { onEdit(current) }
                     Spacer(Modifier.width(20.dp))
                     CardAction(text = "删除", color = DangerRed) { onDelete(current) }
                     Spacer(Modifier.weight(1f))

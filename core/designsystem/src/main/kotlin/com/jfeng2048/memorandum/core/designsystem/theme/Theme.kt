@@ -2,39 +2,31 @@ package com.jfeng2048.memorandum.core.designsystem.theme
 
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.lightColorScheme
+import androidx.compose.material3.darkColorScheme
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.remember
 import androidx.compose.ui.graphics.Color
-
-/**
- * 第一版只提供浅色主题：原型是「白纸 + 发丝线」的纸面感。
- * 深色模式属于 PRD 中的后续优化项，接入时只需要在这里补 darkColorScheme，
- * 并把页面中的固定色替换为 MaterialTheme.colorScheme 的语义色。
- */
-private val LightColors = lightColorScheme(
-    primary = BrandBlue,
-    onPrimary = Color.White,
-    primaryContainer = SurfaceMuted,
-    onPrimaryContainer = Ink,
-    secondary = BrandBlue,
-    onSecondary = Color.White,
-    background = Canvas,
-    onBackground = Ink,
-    surface = Canvas,
-    onSurface = Ink,
-    surfaceVariant = SurfaceMuted,
-    onSurfaceVariant = TextSecondary,
-    outline = Hairline,
-    outlineVariant = DividerSoft,
-    error = DangerRed,
-    onError = Color.White,
-)
+import com.jfeng2048.memorandum.domain.repository.Atmosphere
 
 @Composable
-fun MemorandumTheme(content: @Composable () -> Unit) {
-    MaterialTheme(
-        colorScheme = LightColors,
-        typography = AppTypography,
-        shapes = AppShapes,
-        content = content,
-    )
+fun MemorandumTheme(accent: Accent, atmosphere: Atmosphere, content: @Composable () -> Unit) {
+    val night = atmosphere.night
+    CompositionLocalProvider(LocalNight provides night, LocalTouchFeedback provides atmosphere.touchFeedback) {
+        val base = remember(night) { if (night) darkColorScheme() else lightColorScheme() }
+        val action = accent.foreground(night)
+        val onAction = if (night) NightInk else Color.White
+        val colors = base.copy(
+            primary = action, onPrimary = onAction, primaryContainer = SurfaceMuted, onPrimaryContainer = Ink,
+            secondary = action, onSecondary = onAction, secondaryContainer = TrackGrey, onSecondaryContainer = Ink,
+            background = if (night) NightInk else Canvas, onBackground = Ink,
+            surface = Canvas, onSurface = Ink, surfaceTint = action,
+            surfaceVariant = SurfaceMuted, onSurfaceVariant = TextSecondary,
+            outline = Hairline, outlineVariant = DividerSoft, error = DangerRed, onError = onAction,
+        )
+        MaterialTheme(colorScheme = colors, typography = AppTypography, shapes = AppShapes) {
+            CompositionLocalProvider(LocalContentColor provides Ink, content = content)
+        }
+    }
 }

@@ -35,6 +35,9 @@ import androidx.savedstate.SavedStateRegistryController
 import androidx.savedstate.SavedStateRegistryOwner
 import androidx.savedstate.setViewTreeSavedStateRegistryOwner
 import com.jfeng2048.memorandum.core.designsystem.theme.MemorandumTheme
+import androidx.compose.runtime.collectAsState
+import com.jfeng2048.memorandum.core.designsystem.theme.Accent
+import com.jfeng2048.memorandum.domain.repository.ReadingSettings
 
 import com.jfeng2048.memorandum.domain.model.ConversationSource
 import com.jfeng2048.memorandum.domain.model.EntryCategory
@@ -62,6 +65,7 @@ class FloatingAssistantService : Service() {
 
     @Inject lateinit var repository: PersonRepository
     @Inject lateinit var settings: FloatingSettings
+    @Inject lateinit var readingSettings: ReadingSettings
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     private val owner = ServiceViewOwner()
@@ -352,7 +356,10 @@ class FloatingAssistantService : Service() {
             setViewTreeViewModelStoreOwner(owner)
             setViewTreeSavedStateRegistryOwner(owner)
             setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnDetachedFromWindow)
-            setContent { MemorandumTheme { content() } }
+            setContent {
+                MemorandumTheme(Accent.from(readingSettings.accent.collectAsState().value),
+                    readingSettings.atmosphere.collectAsState().value) { content() }
+            }
         }
 
     private fun overlayType() =

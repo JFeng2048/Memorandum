@@ -30,7 +30,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.jfeng2048.memorandum.core.designsystem.theme.BrandBlue
+import com.jfeng2048.memorandum.core.designsystem.theme.AppAccent
+import com.jfeng2048.memorandum.core.designsystem.theme.OnAccent
 import com.jfeng2048.memorandum.core.designsystem.theme.Canvas
 import com.jfeng2048.memorandum.core.designsystem.theme.ChevronGrey
 import com.jfeng2048.memorandum.core.designsystem.theme.DisabledGrey
@@ -71,11 +72,11 @@ fun SimpleTopBar(
             Text(
                 text = "‹",
                 fontSize = 24.sp,
-                color = BrandBlue,
+                color = AppAccent,
                 modifier = Modifier.offset(y = (-1).dp),
             )
             Spacer(Modifier.width(2.dp))
-            Text(text = backLabel, fontSize = 16.sp, color = BrandBlue)
+            Text(text = backLabel, fontSize = 16.sp, color = AppAccent)
         }
         Spacer(Modifier.weight(1f))
         actions()
@@ -91,7 +92,7 @@ fun TopBarAction(
 ) {
     Text(
         text = text,
-        color = if (enabled) BrandBlue else ChevronGrey,
+        color = if (enabled) AppAccent else ChevronGrey,
         fontSize = 15.sp,
         fontWeight = FontWeight.Medium,
         modifier = Modifier
@@ -139,7 +140,7 @@ fun FormTextField(
             lineHeight = 26.sp,
             color = Ink,
         ),
-        cursorBrush = SolidColor(BrandBlue),
+        cursorBrush = SolidColor(AppAccent),
         singleLine = singleLine,
         minLines = minLines,
         keyboardOptions = keyboardOptions,
@@ -171,14 +172,14 @@ fun PrimaryButton(
         modifier = modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(12.dp))
-            .background(if (enabled) BrandBlue else DisabledGrey)
+            .background(if (enabled) AppAccent else DisabledGrey)
             .clickable(enabled = enabled, onClick = onClick)
             .padding(vertical = 15.dp),
         contentAlignment = Alignment.Center,
     ) {
         Text(
             text = text,
-            color = Color.White,
+            color = OnAccent,
             fontSize = 16.sp,
             fontWeight = FontWeight.SemiBold,
         )

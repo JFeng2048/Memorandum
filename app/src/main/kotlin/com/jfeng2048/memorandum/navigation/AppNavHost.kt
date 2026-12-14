@@ -20,13 +20,16 @@ import com.jfeng2048.memorandum.feature.relationship.RelationshipScreen
  * 路由顺序里 PERSON_CREATE 放在 PERSON_DETAIL 之前，避免 "person/create" 被参数路由抢先匹配。
  */
 @Composable
-fun AppNavHost(navController: NavHostController = rememberNavController()) {
+fun AppNavHost(
+    navController: NavHostController = rememberNavController(),
+) {
     NavHost(
         navController = navController,
         startDestination = Routes.HOME,
     ) {
         composable(Routes.HOME) {
             HomeScreen(
+                onManageCategories = { navController.navigate(Routes.CATEGORIES) },
                 onOpenPerson = { personId ->
                     navController.navigate(Routes.personDetail(personId))
                 },

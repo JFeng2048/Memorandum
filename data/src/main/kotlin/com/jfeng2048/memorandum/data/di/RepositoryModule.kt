@@ -1,5 +1,7 @@
 package com.jfeng2048.memorandum.di
 
+import com.jfeng2048.memorandum.data.local.prefs.AppPreferences
+import com.jfeng2048.memorandum.domain.repository.ReadingSettings
 import com.jfeng2048.memorandum.data.local.prefs.FloatingSettingsImpl
 import com.jfeng2048.memorandum.data.repository.PersonRepositoryImpl
 import com.jfeng2048.memorandum.domain.repository.FloatingSettings
@@ -13,6 +15,8 @@ import javax.inject.Singleton
 @Module
 @InstallIn(SingletonComponent::class)
 abstract class RepositoryModule {
+    @Binds
+    abstract fun bindReadingSettings(impl: AppPreferences): ReadingSettings
 
     @Binds
     @Singleton

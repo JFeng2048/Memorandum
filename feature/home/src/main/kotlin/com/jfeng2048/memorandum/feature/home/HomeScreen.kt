@@ -6,6 +6,26 @@ import android.net.Uri
 import android.os.Build
 import android.provider.Settings
 import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.compose.BackHandler
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.saveable.rememberSaveableStateHolder
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.draw.scale
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.material3.IconButton
+import androidx.compose.runtime.setValue
+import androidx.compose.material.icons.outlined.*
+import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
+import androidx.compose.material.icons.automirrored.outlined.List
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.material3.TextButton
+import androidx.compose.foundation.verticalScroll
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.border
 import androidx.compose.material3.Switch
@@ -46,7 +66,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -56,7 +75,6 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
@@ -70,15 +88,15 @@ import com.jfeng2048.memorandum.core.designsystem.component.EmptyPeopleState
 import com.jfeng2048.memorandum.core.designsystem.component.ErrorView
 import com.jfeng2048.memorandum.core.designsystem.component.LoadingView
 import com.jfeng2048.memorandum.core.designsystem.component.SearchField
-import com.jfeng2048.memorandum.core.designsystem.theme.BrandBlue
+import com.jfeng2048.memorandum.core.designsystem.theme.AppAccent
 import com.jfeng2048.memorandum.core.designsystem.theme.Canvas
 import com.jfeng2048.memorandum.core.designsystem.theme.Hairline
 import com.jfeng2048.memorandum.core.designsystem.theme.Ink
+import com.jfeng2048.memorandum.core.designsystem.theme.OnAccent
 import com.jfeng2048.memorandum.core.designsystem.theme.Muted
 import com.jfeng2048.memorandum.core.designsystem.theme.SurfaceMuted
 import com.jfeng2048.memorandum.core.designsystem.theme.TouchTarget
 import com.jfeng2048.memorandum.core.designsystem.theme.TextSecondary
-import com.jfeng2048.memorandum.core.designsystem.theme.TextTertiary
 import com.jfeng2048.memorandum.core.designsystem.theme.TrackGrey
 import com.jfeng2048.memorandum.core.designsystem.theme.relationshipTint
 import com.jfeng2048.memorandum.domain.model.HomeSort
@@ -90,6 +108,7 @@ fun HomeScreen(
     onOpenPerson: (Long) -> Unit,
     onCreatePerson: () -> Unit,
     onManageRelationships: () -> Unit,
+    onManageCategories: () -> Unit,
     viewModel: HomeViewModel = hiltViewModel(),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
@@ -105,6 +124,8 @@ fun HomeScreen(
     val context = LocalContext.current
     val floatingEnabled by viewModel.floatingEnabled.collectAsStateWithLifecycle()
     val selectedTheme by viewModel.selectedTheme.collectAsStateWithLifecycle()
+    val accent by viewModel.accent.collectAsStateWithLifecycle()
+    val atmosphere by viewModel.atmosphere.collectAsStateWithLifecycle()
     val lifecycleOwner = LocalLifecycleOwner.current
 
     fun startOrStop(enabled: Boolean) {
@@ -131,12 +152,7 @@ fun HomeScreen(
         onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
     }
 
-    HomeContent(
-        state = state,
-        floatingEnabled = floatingEnabled,
-        selectedTheme = selectedTheme,
-        allThemes = viewModel.allThemes,
-        onToggleFloating = { want ->
+    val toggle: (Boolean) -> Unit = { want ->
             if (!want) {
                 startOrStop(false)
             } else {
@@ -155,98 +171,93 @@ fun HomeScreen(
                     )
                 }
             }
-        },
-        onSelectTheme = { viewModel.selectTheme(it) },
-        onQueryChange = { viewModel.onEvent(HomeEvent.QueryChanged(it)) },
-        onFilterChange = { viewModel.onEvent(HomeEvent.FilterChanged(it)) },
-        onToggleSort = { viewModel.onEvent(HomeEvent.ToggleSort) },
-        onRandom = { viewModel.onEvent(HomeEvent.RandomPick) },
-        onOpenPerson = onOpenPerson,
-        onCreatePerson = onCreatePerson,
-        onManageRelationships = onManageRelationships,
-        onRetry = { viewModel.onEvent(HomeEvent.Retry) },
-    )
+    }
+    var tab by rememberSaveable { mutableIntStateOf(0) }
+    BackHandler(tab != 0) { tab = 0 }
+    val holder = rememberSaveableStateHolder()
+    val base = MaterialTheme.colorScheme.background
+    Column(Modifier.fillMaxSize().background(base).windowInsetsPadding(WindowInsets.systemBars)) {
+        Box(Modifier.fillMaxWidth().weight(1f).clip(androidx.compose.ui.graphics.RectangleShape)) {
+            if (atmosphere.night) NightSky(AppAccent, book = false)
+            holder.SaveableStateProvider(tab) {
+                when (tab) {
+                    0 -> HomeContent(
+                        state = state,
+                        onQueryChange = { viewModel.onEvent(HomeEvent.QueryChanged(it)) },
+                        onFilterChange = { viewModel.onEvent(HomeEvent.FilterChanged(it)) },
+                        onToggleSort = { viewModel.onEvent(HomeEvent.ToggleSort) },
+                        onRandom = { viewModel.onEvent(HomeEvent.RandomPick) },
+                        onOpenPerson = onOpenPerson,
+                        onCreatePerson = onCreatePerson,
+                        onRetry = { viewModel.onEvent(HomeEvent.Retry) },
+                    )
+                    else -> Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(22.dp)) {
+                        Text("设置", style = MaterialTheme.typography.headlineMedium, color = Ink)
+                        Spacer(Modifier.height(26.dp))
+                        AtmosphereSettings(atmosphere, viewModel::setAtmosphere)
+                        ReadingPreferences(accent, viewModel::setAccent)
+                        HorizontalDivider(Modifier.padding(vertical = 18.dp), color = Hairline)
+                        FloatingAssistantCard(floatingEnabled, selectedTheme, viewModel.allThemes, toggle, viewModel::selectTheme)
+                        Spacer(Modifier.height(22.dp))
+                        HorizontalDivider(color = Hairline)
+                        Text("整理与数据", style = MaterialTheme.typography.titleMedium, color = Ink)
+                        Spacer(Modifier.height(6.dp))
+                        SettingRow(Icons.Outlined.Person, "人物关系", "${state.relationships.size} 种", onManageRelationships)
+                        SettingRow(Icons.AutoMirrored.Outlined.List, "词条分类", "", onManageCategories)
+                    }
+                }
+            }
+        }
+        HorizontalDivider(color = Hairline)
+        Row(Modifier.fillMaxWidth().background(base).selectableGroup()) {
+            listOf("人物" to R.drawable.lucide_images,
+                "设置" to R.drawable.lucide_palette)
+                .forEachIndexed { index, (label, icon) ->
+                    val target = if (index == tab) AppAccent else TextSecondary
+                    val color by animateColorAsState(target, tween(160), label = "tab")
+                    Column(Modifier.weight(1f).selectable(index == tab, role = Role.Tab) { tab = index }
+                        .padding(vertical = 10.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                        val size by animateFloatAsState(if (tab == index) 1.1f else 1f, label = "nav")
+                        Icon(painterResource(icon), null, Modifier.size(23.dp).scale(size), tint = color)
+                        Spacer(Modifier.height(3.dp))
+                        Text(label, color = color, fontSize = 12.sp, lineHeight = 16.sp,
+                            fontWeight = if (tab == index) FontWeight.Bold else FontWeight.Normal)
+                    }
+                }
+        }
+    }
 }
 
 @Composable
 private fun HomeContent(
     state: HomeUiState,
-    floatingEnabled: Boolean,
-    selectedTheme: FloatingTheme,
-    allThemes: List<FloatingTheme>,
-    onToggleFloating: (Boolean) -> Unit,
-    onSelectTheme: (FloatingTheme) -> Unit,
     onQueryChange: (String) -> Unit,
     onFilterChange: (Long?) -> Unit,
     onToggleSort: () -> Unit,
     onRandom: () -> Unit,
     onOpenPerson: (Long) -> Unit,
     onCreatePerson: () -> Unit,
-    onManageRelationships: () -> Unit,
     onRetry: () -> Unit,
 ) {
-    Box(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(Canvas)
-            .windowInsetsPadding(WindowInsets.systemBars),
-    ) {
+    Box(Modifier.fillMaxSize()) {
         Column(modifier = Modifier.fillMaxSize()) {
-            Column(modifier = Modifier.padding(horizontal = 20.dp)) {
-                Spacer(Modifier.height(18.dp))
+            Column(modifier = Modifier.padding(horizontal = 22.dp)) {
+                Spacer(Modifier.height(20.dp))
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.Bottom,
-                ) {
-                    Text(
-                        text = "人物",
-                        style = MaterialTheme.typography.displaySmall,
-                        color = Ink,
-                    )
-                    Text(
-                        text = if (state.sort == HomeSort.RECENT) "最近更新 ⌄" else "按姓名 ⌄",
-                        fontSize = 12.5.sp,
-                        color = BrandBlue,
-                        modifier = Modifier
-                            .clip(RoundedCornerShape(6.dp))
-                            .clickable(onClick = onToggleSort)
-                            .padding(6.dp),
-                    )
-                }
-
-                Spacer(Modifier.height(6.dp))
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Text(
-                        text = "${state.totalPeople} 个人 · ${state.totalEntries} 条词条",
-                        fontSize = 12.5.sp,
-                        color = Muted,
-                    )
-                    Spacer(Modifier.weight(1f))
-                    RandomButton(
-                        enabled = state.totalPeople > 0,
-                        onClick = onRandom,
-                    )
-                    Spacer(Modifier.width(8.dp))
-                    ManageRelationshipsButton(onClick = onManageRelationships)
+                    Text("人物簿", Modifier.weight(1f), style = MaterialTheme.typography.headlineMedium, color = Ink)
+                    if (state.totalPeople > 1) IconButton(onClick = onRandom) {
+                        Icon(painterResource(R.drawable.lucide_shuffle), "随便翻翻", Modifier.size(19.dp))
+                    }
                 }
-
-                Spacer(Modifier.height(12.dp))
-                FloatingAssistantCard(
-                    enabled = floatingEnabled,
-                    selectedTheme = selectedTheme,
-                    allThemes = allThemes,
-                    onToggle = onToggleFloating,
-                    onSelectTheme = onSelectTheme,
-                )
 
                 Spacer(Modifier.height(12.dp))
                 SearchField(value = state.query, onValueChange = onQueryChange)
 
-                Spacer(Modifier.height(14.dp))
+                Spacer(Modifier.height(10.dp))
                 FilterTabs(
                     relationships = state.relationships,
                     totalPeople = state.totalPeople,
@@ -257,6 +268,14 @@ private fun HomeContent(
             }
 
             HorizontalDivider(color = Hairline)
+            if (state.totalPeople > 0) Row(Modifier.padding(horizontal = 22.dp), verticalAlignment = Alignment.CenterVertically) {
+                Text("${state.people.size} 人  ·  ${state.people.sumOf { it.entryCount }} 条记录", Modifier.weight(1f),
+                    color = TextSecondary, fontSize = 12.sp)
+                Row(Modifier.clickable(onClick = onToggleSort).heightIn(min = 44.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Text(if (state.sort == HomeSort.RECENT) "最近更新" else "按姓名", color = TextSecondary, fontSize = 12.sp)
+                    Icon(Icons.Outlined.KeyboardArrowDown, "切换排序", Modifier.size(17.dp), tint = TextSecondary)
+                }
+            }
 
             Box(modifier = Modifier.weight(1f)) {
                 val errorMessage = state.errorMessage
@@ -279,16 +298,16 @@ private fun HomeContent(
                 .align(Alignment.BottomEnd)
                 .padding(end = 20.dp, bottom = 22.dp)
                 .size(TouchTarget.fab)
-                .shadow(14.dp, CircleShape)
+                .shadow(5.dp, CircleShape)
                 .clip(CircleShape)
-                .background(BrandBlue)
+                .background(AppAccent)
                 .clickable(onClick = onCreatePerson),
             contentAlignment = Alignment.Center,
         ) {
             Icon(
                 imageVector = Icons.Filled.Add,
                 contentDescription = "新建人物",
-                tint = Color.White,
+                tint = OnAccent,
                 modifier = Modifier.size(26.dp),
             )
         }
@@ -303,8 +322,8 @@ private fun PeopleList(
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
         contentPadding = PaddingValues(
-            start = 20.dp,
-            end = 20.dp,
+            start = 22.dp,
+            end = 22.dp,
             top = 2.dp,
             bottom = 100.dp,
         ),
@@ -336,30 +355,12 @@ private fun FloatingAssistantCard(
     onToggle: (Boolean) -> Unit,
     onSelectTheme: (FloatingTheme) -> Unit,
 ) {
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(12.dp))
-            .background(if (enabled) Color(0xFFF2F6FF) else SurfaceMuted)
-            .border(1.dp, Hairline, RoundedCornerShape(12.dp))
-            .padding(horizontal = 14.dp, vertical = 10.dp),
-    ) {
+    Column(Modifier.fillMaxWidth()) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Box(
-                modifier = Modifier
-                    .size(36.dp)
-                    .clip(CircleShape)
-                    .background(selectedTheme.palette.softBg)
-                    .border(1.dp, selectedTheme.palette.primaryColor.copy(alpha = 0.7f), CircleShape),
-                contentAlignment = Alignment.Center,
-            ) {
-                FloatingAvatar(theme = selectedTheme, size = 30.dp)
-            }
-            Spacer(Modifier.width(10.dp))
             Column(modifier = Modifier.weight(1f)) {
                 Text(
-                    text = "悬浮宠物助手 · ${selectedTheme.copy.displayName}",
-                    fontSize = 14.sp,
+                    text = "悬浮助手",
+                    style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.SemiBold,
                     color = Ink,
                 )
@@ -370,51 +371,40 @@ private fun FloatingAssistantCard(
                     } else {
                         selectedTheme.copy.idleHint
                     },
-                    fontSize = 11.5.sp,
-                    color = Muted,
+                    fontSize = 13.sp,
+                    color = TextSecondary,
                 )
             }
             Switch(
                 checked = enabled,
                 onCheckedChange = onToggle,
                 colors = SwitchDefaults.colors(
-                    checkedTrackColor = BrandBlue,
-                    checkedThumbColor = Color.White,
+                    checkedTrackColor = AppAccent,
+                    checkedThumbColor = OnAccent,
                     uncheckedTrackColor = TrackGrey,
                     uncheckedThumbColor = Color.White,
                     uncheckedBorderColor = Hairline,
                 ),
             )
         }
-        Spacer(Modifier.height(10.dp))
+        Spacer(Modifier.height(16.dp))
         Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).selectableGroup(),
+            horizontalArrangement = Arrangement.spacedBy(14.dp),
         ) {
             allThemes.forEach { theme ->
                 val isSelected = theme.id == selectedTheme.id
-                Row(
-                    modifier = Modifier
-                        .weight(1f)
-                        .clip(RoundedCornerShape(10.dp))
-                        .background(if (isSelected) Canvas else Color.Transparent)
-                        .border(
-                            width = if (isSelected) 1.2.dp else 1.dp,
-                            color = if (isSelected) BrandBlue else Hairline,
-                            shape = RoundedCornerShape(10.dp),
-                        )
-                        .clickable { onSelectTheme(theme) }
-                        .padding(horizontal = 6.dp, vertical = 6.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.Center,
-                ) {
-                    FloatingAvatar(theme = theme, size = 22.dp)
-                    Spacer(Modifier.width(4.dp))
+                Column(Modifier.width(66.dp).selectable(isSelected, role = Role.RadioButton) { onSelectTheme(theme) },
+                    horizontalAlignment = Alignment.CenterHorizontally) {
+                    Box(Modifier.size(56.dp).border(1.5.dp, if (isSelected) AppAccent else Color.Transparent, CircleShape)
+                        .padding(4.dp).background(if (isSelected) theme.palette.softBg else SurfaceMuted, CircleShape),
+                        contentAlignment = Alignment.Center) { FloatingAvatar(theme, 36.dp) }
+                    Spacer(Modifier.height(6.dp))
                     Text(
                         text = theme.copy.displayName,
-                        fontSize = 11.5.sp,
+                        fontSize = 12.sp,
                         fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Normal,
-                        color = if (isSelected) Ink else TextSecondary,
+                        color = if (isSelected) AppAccent else TextSecondary,
                         maxLines = 1,
                     )
                 }
@@ -424,42 +414,18 @@ private fun FloatingAssistantCard(
 }
 
 @Composable
-private fun RandomButton(
-    enabled: Boolean,
-    onClick: () -> Unit,
-) {
+private fun SettingRow(icon: ImageVector, label: String, detail: String, onClick: () -> Unit) {
     Row(
-        modifier = Modifier
-            .clip(CircleShape)
-            .background(TrackGrey)
-            .alpha(if (enabled) 1f else 0.45f)
-            .clickable(enabled = enabled, onClick = onClick)
-            .padding(start = 8.dp, end = 10.dp, top = 5.dp, bottom = 5.dp),
+        modifier = Modifier.fillMaxWidth().clickable(onClick = onClick).padding(vertical = 18.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Icon(
-            imageVector = Icons.Filled.Refresh,
-            contentDescription = null,
-            tint = TextTertiary,
-            modifier = Modifier.size(12.dp),
-        )
-        Spacer(Modifier.width(5.dp))
-        Text(text = "随便翻一个", fontSize = 12.sp, color = TextTertiary)
+        Icon(icon, null, Modifier.size(21.dp), tint = TextSecondary)
+        Spacer(Modifier.width(14.dp))
+        Text(label, Modifier.weight(1f), color = Ink, fontSize = 15.sp)
+        Text(detail, fontSize = 13.sp, color = TextSecondary)
+        Icon(Icons.AutoMirrored.Outlined.KeyboardArrowRight, null, Modifier.padding(start = 6.dp).size(18.dp), tint = Muted)
     }
-}
-
-@Composable
-private fun ManageRelationshipsButton(onClick: () -> Unit) {
-    Row(
-        modifier = Modifier
-            .clip(CircleShape)
-            .background(TrackGrey)
-            .clickable(onClick = onClick)
-            .padding(horizontal = 10.dp, vertical = 5.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Text(text = "关系管理", fontSize = 12.sp, color = TextTertiary)
-    }
+    HorizontalDivider(Modifier.padding(start = 35.dp), color = Hairline)
 }
 
 @Composable
@@ -503,7 +469,7 @@ private fun FilterTab(
     selected: Boolean,
     onClick: () -> Unit,
 ) {
-    val accent = dotColor ?: BrandBlue
+    val accent = dotColor ?: AppAccent
     val textColor by animateColorAsState(
         targetValue = if (selected) accent else TextSecondary,
         animationSpec = tween(160),
@@ -518,7 +484,7 @@ private fun FilterTab(
         modifier = Modifier
             .width(IntrinsicSize.Max)
             .clickable(onClick = onClick)
-            .padding(top = 4.dp),
+            .padding(top = 10.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -531,12 +497,12 @@ private fun FilterTab(
             }
             Text(
                 text = if (count > 0) "$label $count" else label,
-                fontSize = 13.5.sp,
+                fontSize = 14.sp,
                 fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
                 color = textColor,
             )
         }
-        Spacer(Modifier.height(8.dp))
+        Spacer(Modifier.height(10.dp))
         Box(
             modifier = Modifier
                 .fillMaxWidth()

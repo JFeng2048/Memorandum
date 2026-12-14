@@ -32,7 +32,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.jfeng2048.memorandum.core.designsystem.theme.BrandBlue
+import com.jfeng2048.memorandum.core.designsystem.theme.AppAccent
 import com.jfeng2048.memorandum.core.designsystem.theme.Canvas
 import com.jfeng2048.memorandum.core.designsystem.theme.DangerRed
 import com.jfeng2048.memorandum.core.designsystem.theme.Ink
@@ -83,7 +83,7 @@ fun ToastHost(
             Spacer(Modifier.width(8.dp))
             Text(
                 text = message.orEmpty(),
-                color = Color.White,
+                color = Canvas,
                 fontSize = 13.sp,
                 fontWeight = FontWeight.Medium,
             )
@@ -140,7 +140,7 @@ fun LoadingView(modifier: Modifier = Modifier) {
         contentAlignment = Alignment.Center,
     ) {
         CircularProgressIndicator(
-            color = BrandBlue,
+            color = AppAccent,
             strokeWidth = 2.dp,
             modifier = Modifier.size(28.dp),
         )
@@ -175,7 +175,7 @@ fun ErrorView(
         )
         Spacer(Modifier.height(18.dp))
         TextButton(onClick = onRetry) {
-            Text(text = "重试", color = BrandBlue, fontSize = 14.sp)
+            Text(text = "重试", color = AppAccent, fontSize = 14.sp)
         }
     }
 }

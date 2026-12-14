@@ -8,6 +8,8 @@ import com.jfeng2048.memorandum.domain.model.Person
 import com.jfeng2048.memorandum.domain.model.PersonEntry
 import com.jfeng2048.memorandum.domain.model.Relationship
 import com.jfeng2048.memorandum.domain.repository.PersonRepository
+import com.jfeng2048.memorandum.domain.repository.ReadingSettings
+import com.jfeng2048.memorandum.domain.repository.Atmosphere
 import com.jfeng2048.memorandum.domain.usecase.PersonFilters
 import com.jfeng2048.memorandum.core.floatingtheme.FloatingTheme
 import com.jfeng2048.memorandum.core.floatingtheme.FloatingThemeRepository
@@ -43,6 +45,7 @@ import kotlinx.coroutines.launch
 class HomeViewModel @Inject constructor(
     private val repository: PersonRepository,
     private val floatingSettings: FloatingSettings,
+    private val reading: ReadingSettings,
     @ApplicationContext context: Context,
 ) : ViewModel() {
 
@@ -60,6 +63,10 @@ class HomeViewModel @Inject constructor(
     val allThemes: List<FloatingTheme> = themes.all
 
     val floatingEnabled: StateFlow<Boolean> = floatingSettings.enabledFlow
+    val accent = reading.accent
+    val atmosphere = reading.atmosphere
+    fun setAtmosphere(value: Atmosphere) = reading.setAtmosphere(value)
+    fun setAccent(key: String) = reading.chooseAccent(key)
 
     val selectedTheme: StateFlow<FloatingTheme> = floatingSettings.themeIdFlow
         .map { themes.fromId(it) }

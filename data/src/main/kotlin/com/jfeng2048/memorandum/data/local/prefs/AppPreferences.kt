@@ -1,6 +1,8 @@
 package com.jfeng2048.memorandum.data.local.prefs
 
 import android.content.Context
+import com.jfeng2048.memorandum.domain.repository.Atmosphere
+import com.jfeng2048.memorandum.domain.repository.ReadingSettings
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -8,17 +10,31 @@ import kotlinx.coroutines.flow.asStateFlow
 import javax.inject.Inject
 import javax.inject.Singleton
 
-/**
- * 极轻量的本地标记。
- * 只用来记录「演示数据是否已经写入过」，不涉及账号或隐私信息，
- * 因此用 SharedPreferences 而不是 DataStore。
- */
 @Singleton
 class AppPreferences @Inject constructor(
     @ApplicationContext context: Context,
-) {
+) : ReadingSettings {
     private val preferences =
         context.getSharedPreferences("memorandum_prefs", Context.MODE_PRIVATE)
+
+    private val accentKey = MutableStateFlow(preferences.getString("accent", null) ?: "blue")
+    override val accent = accentKey.asStateFlow()
+    private val ambiance = MutableStateFlow(Atmosphere(
+        night = preferences.getBoolean("starry_night", true),
+        touchFeedback = preferences.getBoolean("touch_feedback", true),
+    ))
+    override val atmosphere = ambiance.asStateFlow()
+
+    override fun setAtmosphere(value: Atmosphere) {
+        preferences.edit().putBoolean("starry_night", value.night)
+            .putBoolean("touch_feedback", value.touchFeedback).apply()
+        ambiance.value = value
+    }
+
+    override fun chooseAccent(key: String) {
+        preferences.edit().putString("accent", key).apply()
+        accentKey.value = key
+    }
 
     private val _floatingEnabledFlow =
         MutableStateFlow(preferences.getBoolean(KEY_FLOATING, false))

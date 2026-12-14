@@ -67,7 +67,7 @@ import com.jfeng2048.memorandum.core.designsystem.component.RelationshipTag
 import com.jfeng2048.memorandum.core.designsystem.component.SimpleTopBar
 import com.jfeng2048.memorandum.core.designsystem.component.ToastHost
 import com.jfeng2048.memorandum.core.designsystem.component.TopBarAction
-import com.jfeng2048.memorandum.core.designsystem.theme.BrandBlue
+import com.jfeng2048.memorandum.core.designsystem.theme.AppAccent
 import com.jfeng2048.memorandum.core.designsystem.theme.Canvas
 import com.jfeng2048.memorandum.core.designsystem.theme.ChevronGrey
 import com.jfeng2048.memorandum.core.designsystem.theme.DangerRed
@@ -331,7 +331,7 @@ private fun DetailContent(
                                 text = "+ 改关系",
                                 fontSize = 11.sp,
                                 fontWeight = FontWeight.Medium,
-                                color = BrandBlue,
+                                color = AppAccent,
                                 modifier = Modifier
                                     .clip(RoundedCornerShape(999.dp))
                                     .background(SurfaceMuted)
@@ -502,13 +502,13 @@ private fun DetailContent(
                     Icon(
                         imageVector = Icons.Filled.Add,
                         contentDescription = null,
-                        tint = BrandBlue,
+                        tint = AppAccent,
                         modifier = Modifier.size(18.dp),
                     )
                     Spacer(Modifier.width(6.dp))
                     Text(
                         text = "添加词条",
-                        color = BrandBlue,
+                        color = AppAccent,
                         fontSize = 15.sp,
                         fontWeight = FontWeight.SemiBold,
                     )
@@ -623,7 +623,7 @@ private fun EditRelationshipsDialog(
             ) {
                 Text(
                     text = "保存",
-                    color = if (selectedIds.isNotEmpty()) BrandBlue else ChevronGrey,
+                    color = if (selectedIds.isNotEmpty()) AppAccent else ChevronGrey,
                     fontWeight = FontWeight.SemiBold,
                 )
             }
@@ -699,7 +699,7 @@ private fun ConversationCard(
                 text = conversation.source.label,
                 fontSize = 11.sp,
                 fontWeight = FontWeight.SemiBold,
-                color = BrandBlue,
+                color = AppAccent,
                 modifier = Modifier.weight(1f),
             )
             Text(

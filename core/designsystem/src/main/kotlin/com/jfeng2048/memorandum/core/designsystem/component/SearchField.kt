@@ -27,7 +27,7 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.jfeng2048.memorandum.core.designsystem.theme.BrandBlue
+import com.jfeng2048.memorandum.core.designsystem.theme.AppAccent
 import com.jfeng2048.memorandum.core.designsystem.theme.Ink
 import com.jfeng2048.memorandum.core.designsystem.theme.Muted
 import com.jfeng2048.memorandum.core.designsystem.theme.TrackGrey
@@ -62,7 +62,7 @@ fun SearchField(
                 .weight(1f)
                 .padding(vertical = 11.dp),
             textStyle = TextStyle(fontSize = 14.sp, color = Ink),
-            cursorBrush = SolidColor(BrandBlue),
+            cursorBrush = SolidColor(AppAccent),
             singleLine = true,
             keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
             decorationBox = { innerTextField ->

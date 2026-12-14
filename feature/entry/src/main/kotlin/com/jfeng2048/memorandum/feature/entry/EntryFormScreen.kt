@@ -47,7 +47,7 @@ import com.jfeng2048.memorandum.core.designsystem.component.SectionLabel
 import com.jfeng2048.memorandum.core.designsystem.component.SimpleTopBar
 import com.jfeng2048.memorandum.core.designsystem.component.ToastHost
 import com.jfeng2048.memorandum.core.designsystem.component.TopBarAction
-import com.jfeng2048.memorandum.core.designsystem.theme.BrandBlue
+import com.jfeng2048.memorandum.core.designsystem.theme.AppAccent
 import com.jfeng2048.memorandum.core.designsystem.theme.Canvas
 import com.jfeng2048.memorandum.core.designsystem.theme.DangerRed
 import com.jfeng2048.memorandum.core.designsystem.theme.Ink
@@ -162,7 +162,7 @@ fun EntryFormScreen(
                             text = "管理分类",
                             fontSize = 12.sp,
                             fontWeight = FontWeight.Medium,
-                            color = BrandBlue,
+                            color = AppAccent,
                             modifier = Modifier
                                 .clip(RoundedCornerShape(6.dp))
                                 .clickable(onClick = onManageCategories)

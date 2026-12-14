@@ -1,6 +1,17 @@
 package com.jfeng2048.memorandum
 
 import android.os.Bundle
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.SideEffect
+import androidx.core.view.WindowCompat
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.ui.Modifier
+import com.jfeng2048.memorandum.core.designsystem.theme.Accent
+import com.jfeng2048.memorandum.domain.repository.ReadingSettings
+import javax.inject.Inject
 import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
@@ -14,9 +25,8 @@ import dagger.hilt.android.AndroidEntryPoint
  */
 @AndroidEntryPoint
 class MainActivity : ComponentActivity() {
-
+    @Inject lateinit var settings: ReadingSettings
     override fun onCreate(savedInstanceState: Bundle?) {
-        // 白底界面：状态栏、导航栏都用深色图标 + 透明底
         enableEdgeToEdge(
             statusBarStyle = SystemBarStyle.light(
                 android.graphics.Color.TRANSPARENT,
@@ -29,8 +39,17 @@ class MainActivity : ComponentActivity() {
         )
         super.onCreate(savedInstanceState)
         setContent {
-            MemorandumTheme {
-                AppNavHost()
+            val atmosphere = settings.atmosphere.collectAsState().value
+            SideEffect {
+                WindowCompat.getInsetsController(window, window.decorView).apply {
+                    isAppearanceLightStatusBars = !atmosphere.night
+                    isAppearanceLightNavigationBars = !atmosphere.night
+                }
+            }
+            MemorandumTheme(Accent.from(settings.accent.collectAsState().value), atmosphere) {
+                Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
+                    AppNavHost()
+                }
             }
         }
     }

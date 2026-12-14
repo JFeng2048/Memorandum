@@ -49,7 +49,7 @@ import com.jfeng2048.memorandum.core.designsystem.component.LoadingView
 import com.jfeng2048.memorandum.core.designsystem.component.SimpleTopBar
 import com.jfeng2048.memorandum.core.designsystem.component.ToastHost
 import com.jfeng2048.memorandum.core.designsystem.component.TopBarAction
-import com.jfeng2048.memorandum.core.designsystem.theme.BrandBlue
+import com.jfeng2048.memorandum.core.designsystem.theme.AppAccent
 import com.jfeng2048.memorandum.core.designsystem.theme.Canvas
 import com.jfeng2048.memorandum.core.designsystem.theme.ChevronGrey
 import com.jfeng2048.memorandum.core.designsystem.theme.DangerRed
@@ -227,7 +227,7 @@ private fun RelationshipRow(
             Text(
                 text = "重命名",
                 fontSize = 12.5.sp,
-                color = BrandBlue,
+                color = AppAccent,
                 modifier = Modifier
                     .clip(RoundedCornerShape(6.dp))
                     .clickable(onClick = onRename)
@@ -290,7 +290,7 @@ private fun RelationshipDraftDialog(
             ) {
                 Text(
                     text = "确定",
-                    color = if (draft.canConfirm) BrandBlue else ChevronGrey,
+                    color = if (draft.canConfirm) AppAccent else ChevronGrey,
                     fontWeight = FontWeight.SemiBold,
                 )
             }

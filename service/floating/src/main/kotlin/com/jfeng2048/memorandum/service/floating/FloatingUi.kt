@@ -61,7 +61,8 @@ import com.jfeng2048.memorandum.core.floatingtheme.FloatingTheme
 import com.jfeng2048.memorandum.core.designsystem.component.CategoryDot
 import com.jfeng2048.memorandum.core.designsystem.component.PersonAvatar
 import com.jfeng2048.memorandum.core.designsystem.component.RelationshipTag
-import com.jfeng2048.memorandum.core.designsystem.theme.BrandBlue
+import com.jfeng2048.memorandum.core.designsystem.theme.AppAccent
+import com.jfeng2048.memorandum.core.designsystem.theme.OnAccent
 import com.jfeng2048.memorandum.core.designsystem.theme.Canvas
 import com.jfeng2048.memorandum.core.designsystem.theme.DisabledGrey
 import com.jfeng2048.memorandum.core.designsystem.theme.Hairline
@@ -374,7 +375,7 @@ private fun ColumnScope.CollectMode(
                     modifier = Modifier
                         .scale(scale)
                         .clip(CircleShape)
-                        .background(if (on) BrandBlue else TrackGrey)
+                        .background(if (on) AppAccent else TrackGrey)
                         .clickable {
                             onStateChange(state.copy(selectedPersonId = if (on) null else person.id))
                         }
@@ -386,7 +387,7 @@ private fun ColumnScope.CollectMode(
                     Text(
                         person.name,
                         fontSize = 13.sp,
-                        color = if (on) Color.White else Ink,
+                        color = if (on) OnAccent else Ink,
                         fontWeight = FontWeight.Medium,
                     )
                 }
@@ -487,7 +488,7 @@ private fun ColumnScope.CollectMode(
             modifier = Modifier
                 .weight(1f)
                 .clip(RoundedCornerShape(10.dp))
-                .background(if (canSave) BrandBlue else DisabledGrey)
+                .background(if (canSave) AppAccent else DisabledGrey)
                 .clickable(enabled = canSave, onClick = onSave)
                 .padding(vertical = 12.dp),
             contentAlignment = Alignment.Center,
@@ -499,7 +500,7 @@ private fun ColumnScope.CollectMode(
                     isEntry -> "记下词条给 ${selected.name}"
                     else -> "保存对话给 ${selected.name}"
                 },
-                color = Color.White,
+                color = OnAccent,
                 fontSize = 14.sp,
                 fontWeight = FontWeight.SemiBold,
             )
@@ -574,12 +575,12 @@ private fun ColumnScope.CreateMode(
         modifier = Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(10.dp))
-            .background(if (canCreate) BrandBlue else DisabledGrey)
+            .background(if (canCreate) AppAccent else DisabledGrey)
             .clickable(enabled = canCreate) { onCreate(name, bio) }
             .padding(vertical = 12.dp),
         contentAlignment = Alignment.Center,
     ) {
-        Text("创建并选中", color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
+        Text("创建并选中", color = OnAccent, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
     }
 }
 
@@ -662,7 +663,7 @@ private fun TextAction(text: String, enabled: Boolean = true, onClick: () -> Uni
         text,
         fontSize = 13.sp,
         fontWeight = FontWeight.Medium,
-        color = BrandBlue,
+        color = AppAccent,
         modifier = Modifier
             .alpha(if (enabled) 1f else 0.4f)
             .clip(RoundedCornerShape(6.dp))
@@ -695,7 +696,7 @@ private fun PanelInput(
             onValueChange = onValueChange,
             singleLine = singleLine,
             textStyle = TextStyle(fontSize = 14.sp, color = Ink, lineHeight = 20.sp),
-            cursorBrush = SolidColor(BrandBlue),
+            cursorBrush = SolidColor(AppAccent),
             modifier = Modifier.fillMaxWidth(),
         )
     }
