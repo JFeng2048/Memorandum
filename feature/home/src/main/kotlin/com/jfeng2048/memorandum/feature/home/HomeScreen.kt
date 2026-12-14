@@ -111,6 +111,7 @@ fun HomeScreen(
     onCreatePerson: () -> Unit,
     onManageRelationships: () -> Unit,
     onManageCategories: () -> Unit,
+    onBackups: () -> Unit,
     onPinWidget: () -> Unit,
     onOpenEntry: (Long, Long) -> Unit,
     widget: WidgetTarget?,
@@ -230,6 +231,7 @@ fun HomeScreen(
                         Spacer(Modifier.height(6.dp))
                         SettingRow(Icons.Outlined.Person, "人物关系", "${state.relationships.size} 种", onManageRelationships)
                         SettingRow(Icons.AutoMirrored.Outlined.List, "词条分类", "", onManageCategories)
+                        SettingRow(Icons.Outlined.Lock, "备份与恢复", "本机 · 蓝牙迁移", onBackups)
                         AdvancedServerSettings(server, viewModel::setServer)
                     }
                 }

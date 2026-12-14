@@ -9,6 +9,8 @@ import com.jfeng2048.memorandum.domain.repository.EntryMedia
 import com.jfeng2048.memorandum.domain.repository.Journal
 import com.jfeng2048.memorandum.domain.repository.AnswerRepository
 import com.jfeng2048.memorandum.domain.repository.ReadingSettings
+import com.jfeng2048.memorandum.data.backup.LocalBackups
+import com.jfeng2048.memorandum.domain.repository.BackupRepository
 import com.jfeng2048.memorandum.domain.repository.EntryPhotos
 import com.jfeng2048.memorandum.data.local.prefs.FloatingSettingsImpl
 import com.jfeng2048.memorandum.data.repository.PersonRepositoryImpl
@@ -35,6 +37,9 @@ abstract class RepositoryModule {
     @Binds
     abstract fun bindReadingSettings(impl: AppPreferences): ReadingSettings
 
+    @Binds
+    @Singleton
+    abstract fun bindBackups(impl: LocalBackups): BackupRepository
     @Binds
     abstract fun bindPhotos(impl: LocalEntryPhotos): EntryPhotos
 

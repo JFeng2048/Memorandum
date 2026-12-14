@@ -62,4 +62,13 @@ class LocalEntryPhotos @Inject constructor(
             bitmap.recycle()
         }
     }
+
+    override fun validateIncoming(jpeg: ByteArray) {
+        require(jpeg.size in 1..EntryPhotos.MAX_BYTES)
+        val options = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+        BitmapFactory.decodeByteArray(jpeg, 0, jpeg.size, options)
+        require(options.outMimeType == "image/jpeg" && options.outWidth in 1..EntryPhotos.MAX_EDGE &&
+            options.outHeight in 1..EntryPhotos.MAX_EDGE)
+        checkNotNull(BitmapFactory.decodeByteArray(jpeg, 0, jpeg.size)).recycle()
+    }
 }

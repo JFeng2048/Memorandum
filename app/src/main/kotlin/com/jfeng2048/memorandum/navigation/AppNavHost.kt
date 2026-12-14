@@ -15,6 +15,7 @@ import com.jfeng2048.memorandum.feature.category.CategoryScreen
 import com.jfeng2048.memorandum.feature.person.detail.DetailScreen
 import com.jfeng2048.memorandum.feature.entry.EntryFormScreen
 import com.jfeng2048.memorandum.feature.home.HomeScreen
+import com.jfeng2048.memorandum.feature.transfer.BackupScreen
 import com.jfeng2048.memorandum.feature.person.form.PersonFormScreen
 import com.jfeng2048.memorandum.feature.relationship.RelationshipScreen
 
@@ -54,6 +55,7 @@ fun AppNavHost(
                 onWidgetOpened = onWidgetOpened,
                 onPinWidget = onPinWidget,
                 onManageCategories = { navController.navigate(Routes.CATEGORIES) },
+                onBackups = { navController.navigate(Routes.BACKUPS) },
                 onOpenEntry = { person, entry -> navController.navigate(Routes.openEntry(person, entry)) },
                 onOpenPerson = { personId ->
                     navController.navigate(Routes.personDetail(personId))
@@ -74,6 +76,10 @@ fun AppNavHost(
                 mediaFirst = true,
                 sharedUri = entry.savedStateHandle.get<String>("mediaUri"),
             )
+        }
+
+        composable(Routes.BACKUPS) {
+            BackupScreen(onBack = { navController.popBackStack() })
         }
 
         composable(Routes.RELATIONSHIPS) {

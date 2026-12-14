@@ -32,6 +32,7 @@ dependencies {
     implementation(projects.domain)
     implementation(projects.data)
     implementation(projects.feature.home)
+    implementation(projects.feature.transfer)
     implementation(projects.feature.person)
     implementation(projects.feature.entry)
     implementation(projects.feature.relationship)

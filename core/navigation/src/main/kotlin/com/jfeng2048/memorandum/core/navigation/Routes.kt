@@ -10,6 +10,7 @@ object Routes {
     const val ARG_ENTRY_ID = "entryId"
 
     const val HOME = "home"
+    const val BACKUPS = "backups"
     const val RELATIONSHIPS = "relationships"
     const val CATEGORIES = "categories"
     const val PERSON_CREATE = "person/create"
