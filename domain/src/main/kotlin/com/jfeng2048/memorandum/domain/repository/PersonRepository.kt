@@ -92,6 +92,8 @@ interface PersonRepository {
 
     suspend fun deleteEntry(entryId: Long)
 
+    suspend fun saveMoment(personId: Long?, question: String, answer: String)
+
     /** 保存一段用户确认过的原始对话，并刷新人物更新时间 */
     suspend fun saveConversation(personId: Long, content: String, source: ConversationSource): Long
 

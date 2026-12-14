@@ -236,6 +236,15 @@ class PersonRepositoryImpl @Inject constructor(
         }
     }
 
+    override suspend fun saveMoment(personId: Long?, question: String, answer: String) {
+        database.withTransaction {
+            val categories = categoryDao.observeAll().first()
+            val categoryId = categories.firstOrNull { it.name == "拾光" }?.id ?: createCategory("拾光")
+            val target = personId ?: quickCreatePerson("自己", "")
+            createEntry(target, question, categoryId, answer)
+        }
+    }
+
     override suspend fun deleteEntry(entryId: Long) {
         val existing = entryDao.findById(entryId) ?: return
         entryDao.deleteById(entryId)

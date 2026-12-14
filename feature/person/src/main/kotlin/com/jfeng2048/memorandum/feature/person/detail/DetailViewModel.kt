@@ -33,7 +33,9 @@ class DetailViewModel @Inject constructor(
 
     private val personId: Long = savedStateHandle.get<Long>(Routes.ARG_PERSON_ID) ?: 0L
 
-    private val _uiState = MutableStateFlow(DetailUiState())
+    private val _uiState = MutableStateFlow(DetailUiState(
+        selectedEntryId = savedStateHandle.get<Long>(Routes.ARG_ENTRY_ID)?.takeIf { it > 0L },
+    ))
     val uiState: StateFlow<DetailUiState> = _uiState.asStateFlow()
 
     private val _effects = Channel<DetailEffect>(Channel.BUFFERED)

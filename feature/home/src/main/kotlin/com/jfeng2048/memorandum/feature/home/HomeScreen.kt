@@ -109,6 +109,7 @@ fun HomeScreen(
     onCreatePerson: () -> Unit,
     onManageRelationships: () -> Unit,
     onManageCategories: () -> Unit,
+    onOpenEntry: (Long, Long) -> Unit,
     viewModel: HomeViewModel = hiltViewModel(),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
@@ -191,6 +192,7 @@ fun HomeScreen(
                         onCreatePerson = onCreatePerson,
                         onRetry = { viewModel.onEvent(HomeEvent.Retry) },
                     )
+                    1 -> MomentsScreen(selectedTheme, onOpenEntry)
                     else -> Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(22.dp)) {
                         Text("设置", style = MaterialTheme.typography.headlineMedium, color = Ink)
                         Spacer(Modifier.height(26.dp))
@@ -210,7 +212,7 @@ fun HomeScreen(
         }
         HorizontalDivider(color = Hairline)
         Row(Modifier.fillMaxWidth().background(base).selectableGroup()) {
-            listOf("人物" to R.drawable.lucide_images,
+            listOf("人物" to R.drawable.lucide_images, "拾光" to R.drawable.lucide_orbit,
                 "设置" to R.drawable.lucide_palette)
                 .forEachIndexed { index, (label, icon) ->
                     val target = if (index == tab) AppAccent else TextSecondary

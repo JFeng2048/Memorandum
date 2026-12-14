@@ -30,6 +30,7 @@ fun AppNavHost(
         composable(Routes.HOME) {
             HomeScreen(
                 onManageCategories = { navController.navigate(Routes.CATEGORIES) },
+                onOpenEntry = { person, entry -> navController.navigate(Routes.openEntry(person, entry)) },
                 onOpenPerson = { personId ->
                     navController.navigate(Routes.personDetail(personId))
                 },
@@ -65,6 +66,7 @@ fun AppNavHost(
         composable(
             route = Routes.PERSON_DETAIL,
             arguments = listOf(
+                navArgument(Routes.ARG_ENTRY_ID) { type = NavType.LongType; defaultValue = 0L },
                 navArgument(Routes.ARG_PERSON_ID) { type = NavType.LongType },
             ),
         ) {
