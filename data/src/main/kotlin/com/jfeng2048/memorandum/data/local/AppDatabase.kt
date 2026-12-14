@@ -5,6 +5,9 @@ import androidx.room.RoomDatabase
 import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
 import com.jfeng2048.memorandum.data.local.entity.PhotoEntity
+import com.jfeng2048.memorandum.data.local.entity.MoodEntity
+import com.jfeng2048.memorandum.data.local.entity.CapsuleEntity
+import com.jfeng2048.memorandum.data.local.dao.JournalDao
 import com.jfeng2048.memorandum.data.local.dao.CategoryDao
 import com.jfeng2048.memorandum.data.local.dao.ConversationDao
 import com.jfeng2048.memorandum.data.local.dao.EntryDao
@@ -26,11 +29,14 @@ import com.jfeng2048.memorandum.data.local.entity.RelationshipEntity
         EntryEntity::class,
         PhotoEntity::class,
         ConversationEntity::class,
+        MoodEntity::class,
+        CapsuleEntity::class,
     ],
-    version = 7,
+    version = 8,
     exportSchema = false,
 )
 abstract class AppDatabase : RoomDatabase() {
+    abstract fun journalDao(): JournalDao
     abstract fun personDao(): PersonDao
     abstract fun relationshipDao(): RelationshipDao
     abstract fun categoryDao(): CategoryDao
@@ -39,6 +45,14 @@ abstract class AppDatabase : RoomDatabase() {
 
     companion object {
         const val NAME = "memorandum.db"
+
+        val ADD_JOURNAL = object : Migration(7, 8) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("CREATE TABLE mood (mood_id INTEGER PRIMARY KEY NOT NULL, feeling TEXT NOT NULL, note TEXT NOT NULL)")
+                db.execSQL("""CREATE TABLE capsule (capsule_id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
+                    title TEXT NOT NULL, body TEXT NOT NULL, opens_on INTEGER NOT NULL, created_at INTEGER NOT NULL)""")
+            }
+        }
 
         val ADD_PHOTOS = object : Migration(6, 7) {
             override fun migrate(db: SupportSQLiteDatabase) {

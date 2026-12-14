@@ -94,7 +94,7 @@ internal fun MomentsScreen(theme: FloatingTheme, open: (Long, Long) -> Unit, vm:
                     style = MaterialTheme.typography.bodyMedium, color = TextSecondary)
             }
             Row(Modifier.horizontalScroll(rememberScrollState()).selectableGroup().padding(top = 10.dp)) {
-                listOf("时光簿", "相册").forEachIndexed { i, label ->
+                listOf("时光簿", "相册", "情绪日历", "时间胶囊").forEachIndexed { i, label ->
                     val active = section == i
                     Column(Modifier.selectable(active, role = Role.Tab) { section = i }.padding(end = 24.dp),
                         horizontalAlignment = Alignment.CenterHorizontally) {
@@ -105,6 +105,10 @@ internal fun MomentsScreen(theme: FloatingTheme, open: (Long, Long) -> Unit, vm:
                 }
             }
             HorizontalDivider(color = Hairline)
+        }
+        if (section >= 2) {
+            item(key = "journal-$section") { JournalPanel(section == 2) }
+            return@LazyColumn
         }
         item {
             if (!photosOnly) DailyLetter(theme, question, state.saved, { offset++ }, { vm.compose(question) })
