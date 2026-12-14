@@ -1,6 +1,7 @@
 package com.jfeng2048.memorandum.data.local.prefs
 
 import android.content.Context
+import com.jfeng2048.memorandum.domain.repository.AnswerEndpoint
 import com.jfeng2048.memorandum.domain.repository.Atmosphere
 import com.jfeng2048.memorandum.domain.repository.ReadingSettings
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -18,7 +19,9 @@ class AppPreferences @Inject constructor(
         context.getSharedPreferences("memorandum_prefs", Context.MODE_PRIVATE)
 
     private val accentKey = MutableStateFlow(preferences.getString("accent", null) ?: "blue")
+    private val baseUrl = MutableStateFlow(preferences.getString("answer_url", null) ?: AnswerEndpoint.OFFICIAL)
     override val accent = accentKey.asStateFlow()
+    override val server = baseUrl.asStateFlow()
     private val ambiance = MutableStateFlow(Atmosphere(
         night = preferences.getBoolean("starry_night", true),
         touchFeedback = preferences.getBoolean("touch_feedback", true),
@@ -34,6 +37,12 @@ class AppPreferences @Inject constructor(
     override fun chooseAccent(key: String) {
         preferences.edit().putString("accent", key).apply()
         accentKey.value = key
+    }
+
+    override fun saveServer(url: String) {
+        val valid = requireNotNull(AnswerEndpoint.normalize(url))
+        preferences.edit().putString("answer_url", valid).apply()
+        baseUrl.value = valid
     }
 
     private val _floatingEnabledFlow =

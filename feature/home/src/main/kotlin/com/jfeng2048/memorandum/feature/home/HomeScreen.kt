@@ -127,6 +127,7 @@ fun HomeScreen(
     val selectedTheme by viewModel.selectedTheme.collectAsStateWithLifecycle()
     val accent by viewModel.accent.collectAsStateWithLifecycle()
     val atmosphere by viewModel.atmosphere.collectAsStateWithLifecycle()
+    val server by viewModel.server.collectAsStateWithLifecycle()
     val lifecycleOwner = LocalLifecycleOwner.current
 
     fun startOrStop(enabled: Boolean) {
@@ -179,7 +180,7 @@ fun HomeScreen(
     val base = MaterialTheme.colorScheme.background
     Column(Modifier.fillMaxSize().background(base).windowInsetsPadding(WindowInsets.systemBars)) {
         Box(Modifier.fillMaxWidth().weight(1f).clip(androidx.compose.ui.graphics.RectangleShape)) {
-            if (atmosphere.night) NightSky(AppAccent, book = false)
+            if (atmosphere.night) NightSky(AppAccent, book = tab == 2)
             holder.SaveableStateProvider(tab) {
                 when (tab) {
                     0 -> HomeContent(
@@ -193,6 +194,7 @@ fun HomeScreen(
                         onRetry = { viewModel.onEvent(HomeEvent.Retry) },
                     )
                     1 -> MomentsScreen(selectedTheme, onOpenEntry)
+                    2 -> AnswerBookScreen()
                     else -> Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(22.dp)) {
                         Text("设置", style = MaterialTheme.typography.headlineMedium, color = Ink)
                         Spacer(Modifier.height(26.dp))
@@ -206,6 +208,7 @@ fun HomeScreen(
                         Spacer(Modifier.height(6.dp))
                         SettingRow(Icons.Outlined.Person, "人物关系", "${state.relationships.size} 种", onManageRelationships)
                         SettingRow(Icons.AutoMirrored.Outlined.List, "词条分类", "", onManageCategories)
+                        AdvancedServerSettings(server, viewModel::setServer)
                     }
                 }
             }
@@ -213,7 +216,7 @@ fun HomeScreen(
         HorizontalDivider(color = Hairline)
         Row(Modifier.fillMaxWidth().background(base).selectableGroup()) {
             listOf("人物" to R.drawable.lucide_images, "拾光" to R.drawable.lucide_orbit,
-                "设置" to R.drawable.lucide_palette)
+                "答案" to R.drawable.lucide_book_open_text, "设置" to R.drawable.lucide_palette)
                 .forEachIndexed { index, (label, icon) ->
                     val target = if (index == tab) AppAccent else TextSecondary
                     val color by animateColorAsState(target, tween(160), label = "tab")

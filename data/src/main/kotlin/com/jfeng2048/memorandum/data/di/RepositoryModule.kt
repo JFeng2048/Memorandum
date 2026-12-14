@@ -2,10 +2,12 @@ package com.jfeng2048.memorandum.di
 
 import com.jfeng2048.memorandum.data.repository.LocalEntryPhotos
 import com.jfeng2048.memorandum.data.local.prefs.AppPreferences
+import com.jfeng2048.memorandum.data.repository.RemoteAnswers
 import com.jfeng2048.memorandum.data.repository.LocalJournal
 import com.jfeng2048.memorandum.data.repository.LocalMedia
 import com.jfeng2048.memorandum.domain.repository.EntryMedia
 import com.jfeng2048.memorandum.domain.repository.Journal
+import com.jfeng2048.memorandum.domain.repository.AnswerRepository
 import com.jfeng2048.memorandum.domain.repository.ReadingSettings
 import com.jfeng2048.memorandum.domain.repository.EntryPhotos
 import com.jfeng2048.memorandum.data.local.prefs.FloatingSettingsImpl
@@ -26,6 +28,9 @@ abstract class RepositoryModule {
 
     @Binds
     abstract fun bindJournal(impl: LocalJournal): Journal
+
+    @Binds
+    abstract fun bindAnswers(impl: RemoteAnswers): AnswerRepository
 
     @Binds
     abstract fun bindReadingSettings(impl: AppPreferences): ReadingSettings

@@ -66,7 +66,9 @@ class HomeViewModel @Inject constructor(
     val accent = reading.accent
     val atmosphere = reading.atmosphere
     fun setAtmosphere(value: Atmosphere) = reading.setAtmosphere(value)
+    val server = reading.server
     fun setAccent(key: String) = reading.chooseAccent(key)
+    fun setServer(url: String) = reading.saveServer(url)
 
     val selectedTheme: StateFlow<FloatingTheme> = floatingSettings.themeIdFlow
         .map { themes.fromId(it) }

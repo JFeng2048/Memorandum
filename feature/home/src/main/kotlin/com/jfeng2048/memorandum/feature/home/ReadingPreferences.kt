@@ -30,6 +30,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.jfeng2048.memorandum.core.designsystem.theme.*
+import com.jfeng2048.memorandum.domain.repository.AnswerEndpoint
 import com.jfeng2048.memorandum.domain.repository.Atmosphere
 
 @Composable
@@ -82,5 +83,50 @@ internal fun ReadingPreferences(key: String, choose: (String) -> Unit) {
                 if (active) Icon(Icons.Outlined.Check, null, Modifier.size(19.dp), tint = OnAccent)
             }
         }
+    }
+}
+
+@Composable
+internal fun AdvancedServerSettings(server: String, save: (String) -> Unit) {
+    var expanded by remember { mutableStateOf(false) }
+    var editing by remember { mutableStateOf(false) }
+    var pending by remember { mutableStateOf<String?>(null) }
+    TextButton(onClick = { expanded = !expanded }, modifier = Modifier.fillMaxWidth().padding(top = 18.dp)) {
+        Text(if (expanded) "收起高级设置" else "高级设置", color = TextSecondary)
+    }
+    if (!expanded) return
+    Row(Modifier.fillMaxWidth().clickable { editing = true }.heightIn(min = 48.dp), verticalAlignment = Alignment.CenterVertically) {
+        Icon(painterResource(R.drawable.lucide_book_open_text), null, Modifier.size(20.dp), tint = TextSecondary)
+        Text("答案之书", Modifier.padding(horizontal = 10.dp))
+        Spacer(Modifier.weight(1f))
+        Text(if (server == AnswerEndpoint.OFFICIAL) "官方服务" else "自定义服务", Modifier.weight(2f, fill = false), color = TextSecondary,
+            maxLines = 1, overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.bodySmall)
+        Icon(Icons.AutoMirrored.Outlined.KeyboardArrowRight, null, Modifier.size(18.dp), tint = Muted)
+    }
+    if (editing) {
+        var raw by rememberSaveable { mutableStateOf(server) }
+        val base = AnswerEndpoint.normalize(raw)
+        AlertDialog(onDismissRequest = { editing = false }, containerColor = Canvas,
+            title = { Text("答案之书 · 服务地址", style = MaterialTheme.typography.titleLarge) },
+            text = {
+                Column {
+                    OutlinedTextField(raw, { raw = it.take(512) }, singleLine = true, isError = base == null,
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri), label = { Text("60s API") })
+                    Text(if (base == null) "请输入有效的 HTTPS 地址" else base + AnswerEndpoint.PATH,
+                        Modifier.padding(top = 10.dp), maxLines = 3, overflow = TextOverflow.Ellipsis,
+                        style = MaterialTheme.typography.bodySmall, color = if (base == null) DangerRed else TextSecondary)
+                    TextButton({ raw = AnswerEndpoint.OFFICIAL }) { Text("恢复官方") }
+                }
+            },
+            confirmButton = { TextButton({ pending = base; editing = false }, enabled = base != null && base != server) { Text("继续") } },
+            dismissButton = { TextButton({ editing = false }) { Text("取消") } },
+        )
+    }
+    pending?.let { url ->
+        AlertDialog(onDismissRequest = { pending = null }, containerColor = Canvas,
+            title = { Text("更换答案服务？") },
+            text = { Text("翻书时会连接以下地址，请确认你信任此服务。\n\n$url${AnswerEndpoint.PATH}") },
+            confirmButton = { TextButton({ save(url); pending = null; expanded = false }) { Text("确认更换") } },
+            dismissButton = { TextButton({ pending = null }) { Text("取消") } })
     }
 }
