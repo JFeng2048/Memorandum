@@ -1,126 +1,103 @@
 # 人物备忘录（Memorandum）
 
-一款纯本地的人物档案备忘录：记下你认识的人，再为每个人补充一条条可检索的「词条」（爱好、饮食、性格、重要日期……）。
+一本用来记住身边的人，也给自己留点空间的 Android 手账。可以记下朋友的咖啡口味、保存一段声音，或给一年后的自己写封信。
 
-- 无账号、无网络、无埋点，数据只存在手机本地（Room）。
-- 单 Activity + Jetpack Compose Material3，界面按 `docs/prototype/v1.0.0.html` 还原。
-- 首次启动自动写入 6 个默认关系，通讯录从空开始，不预置任何人物与词条。
+**无需账号，记录保存在本机。** 人物、相册、情绪日历和时间胶囊都可以离线使用。只有主动翻开「答案之书」抽取答案时，应用才会向配置的服务发起网络请求。
 
-## 功能一览
+## 从哪里开始
 
-| 模块 | 能力 |
+| 底部栏目 | 可以做什么 |
 | --- | --- |
-| 首页 | 人物列表、按姓名/简介/词条全文搜索、按关系筛选（关系可自定义）、最近更新 / 按姓名排序、随便翻一个（随机进入）、关系管理入口、右下角新建 FAB、空态 |
-| 人物详情 | 头像与关系标签、简介、统计卡（词条数 / 分类数 / 建档日期）、按分类筛选词条、词条浮层卡片、添加词条、编辑人物、删除人物（二次确认） |
-| 人物表单 | 新建 / 编辑复用一套表单，姓名必填，关系从用户维护的关系表里选择，性别三选一，简介选填 |
-| 关系管理 | 新增、重命名、删除关系；被人物引用的关系与最后一个关系不允许删除 |
-| 词条表单 | 新建 / 编辑复用一套表单，名称必填，9 个分类，详情选填；保存后回详情页 |
-| 数据 | Room 持久化，人物删除时词条级联删除；词条变更自动刷新人物「最后更新时间」 |
+| 人物 | 在照片墙、紧凑列表和关系星球之间切换。按关系筛选，按姓名或更新时间排序，搜索姓名、简介、词条和对话。 |
+| 拾光 | 回答每日一问，按时间回看记录，按月浏览相册，在情绪日历里补记心情，或写一封定期打开的时间胶囊。 |
+| 答案 | 心里默念问题，轻触书封或向左滑动。书页翻动后，签卡会展开显示中英文答案。再次轻触可重抽，右滑或按返回键合书。 |
+| 设置 | 切换白纸与星夜、六种主题色和轻触反馈，配置悬浮助手和桌面组件，管理关系、分类与备份。 |
 
-## 技术栈
+第一次打开时，人物簿是空的。点 **人物 → 右下角 ＋** 新建档案，进入详情后添加词条。也可以从 **拾光 → 写一句** 开始，选择「新建『自己』」把第一条记录留给自己。
 
-| 项 | 选型 |
+首次建库会写入 6 种关系（朋友、同事、家人、同学、客户、其他）和 4 个分类（兴趣爱好、性格特点、生活习惯、重要日期）。首次保存每日一问时，应用会按需创建「拾光」分类。
+
+## 记录与回看
+
+- **照片**：每条词条最多 4 张。导入时会重新编码为 JPEG，长边不超过 1600 像素，每张不超过 512 KiB。应用保存的是压缩副本，不适合作为原图备份。
+- **音视频**：每条词条最多 3 个音视频附件，单个不超过 100 MiB。可在词条里录音、选择音频或视频，也可从其他应用的系统分享面板导入。保存后在词条详情中播放。
+- **悬浮助手**：在设置中开启并授权，点悬浮球后先选人物。可手动输入、点「读取剪贴板」收集对话，或点「＋ 音视频」进入附件表单。只有主动点击才会读取剪贴板。
+- **桌面组件**：在 **设置 → 桌面小组件 → 添加到桌面** 中添加。紧凑布局显示日期和每日一问，拉高后可直接记录心情或抽取答案。组件不展示私人记录。
+- **情绪与胶囊**：每天可选一种心情，短记选填，也可修改或删除。胶囊按手机本地日期判断是否到期，未到期时不显示正文；这是一项阅读限制，不是加密保护。
+
+有附件时可以留空词条名称。删除词条会一并删除其中的附件；删除人物会一并删除关联词条、附件和原始对话。
+
+## 备份与换机
+
+入口：**设置 → 备份与恢复**。备份包含人物、关系、分类、词条、照片、音视频、原始对话、情绪和时间胶囊，不包含主题色等设备偏好。
+
+> **接收备份不会修改本机记录。确认恢复会替换全部记录，不会合并。** 恢复前应用会自动保留一份本机快照。卸载应用或清除应用数据也会删除本机备份，请先完成迁移并核对新手机上的记录。
+
+1. 两台手机都安装支持该备份格式的版本，开启蓝牙，在系统设置中完成配对。
+2. **旧手机**：点「创建本机备份」，确认时间和记录数量。
+3. **新手机**：点「从旧手机接收」，选择旧手机并点「开始接收」，屏幕会显示 6 位验证码。
+4. **旧手机**：在对应备份下点「迁移到新手机」，选择新手机，输入验证码，在 2 分钟内建立连接。
+5. **新手机**：收到并校验通过后，核对「蓝牙收到」的备份信息。需要应用这份数据时，再点「恢复」并确认替换。
+
+蓝牙只用于已配对设备间的整份备份迁移，单份传输上限为 1 GiB。备份使用 SHA-256 校验完整性，文件本身未加密，请只迁移到自己信任的设备。
+
+## 网络与权限
+
+| 场景 | 使用范围 |
 | --- | --- |
-| 语言 / 构建 | Kotlin 2.2.10、AGP 9.5.2、Gradle 9.6、JDK 17 |
-| UI | Jetpack Compose + Material3（Compose BOM 2026.02.01） |
-| 架构 | 单 Activity + MVI（`UiState` / `Event` / `Effect`），`StateFlow` + `Channel` 单向数据流 |
-| 依赖注入 | Hilt 2.60.1（KSP，不用 kapt） |
-| 路由 | Navigation Compose 2.10.2（字符串路由 + `Long` 参数） |
-| 本地存储 | Room 2.8.5（KSP） |
-| SDK | minSdk 24、targetSdk / compileSdk 37 |
-| 包名 / 应用名 | `com.jfeng2048.memorandum` / 人物备忘录 |
+| 答案之书 | 默认请求 `GET https://60s.viki.moe/v2/answer`，不提交问题、人物、对话或附件。断网或限流时可稍后重试。 |
+| 录音 | 主动点「录音」后申请麦克风权限。切到后台会停止录音。拒绝授权仍可导入已有文件。 |
+| 文件导入 | 使用系统选择器或接收其他应用主动分享的单个音视频文件。不能直接读取微信私有聊天语音；仅支持微信允许另存或分享且设备能识别的文件。 |
+| 悬浮助手 | 使用悬浮窗权限和前台服务，Android 13 及以上还会申请通知权限。不开启助手也能在应用内记录。 |
+| 蓝牙迁移 | 只列出已配对设备。Android 12 及以上需授权「附近设备」，本机备份不需要蓝牙权限。 |
 
-## 快速开始
+使用默认答案服务无需配置密钥。自建兼容服务可在 **设置 → 高级设置 → 答案之书** 中填写 HTTPS 地址，核对请求地址后确认更换。要切回默认服务，选择「恢复官方」并确认。
 
-环境要求：JDK 17、Android Studio（支持 AGP 9.x）、Android SDK Platform 37。
+## 构建与测试
+
+准备 Android SDK Platform 37，并在项目根目录的 `local.properties` 中设置 `sdk.dir`。使用仓库自带的 Gradle Wrapper；[Gradle Daemon 配置](gradle/gradle-daemon-jvm.properties) 指定 JDK 25。应用最低支持 Android 7.0（API 24），`compileSdk` 和 `targetSdk` 均为 37。
 
 ```bash
-# 1. 确认 SDK 路径（local.properties 已存在则可跳过）
-#    sdk.dir=/Users/<you>/Library/Android/sdk
+# 在项目根目录运行全部模块单元测试，并构建 Debug APK
+./gradlew test :app:assembleDebug
 
-# 2. 编译 Debug 包
-./gradlew :app:assembleDebug
-
-# 3. 安装到已连接的设备 / 模拟器
+# 安装到已连接并授权 USB 调试的 Android 设备
 ./gradlew :app:installDebug
-
-# 4. 跑单元测试
-./gradlew :app:testDebugUnitTest
 ```
 
-也可以直接用 Android Studio 打开工程，等待 Gradle Sync 完成后点 Run。
+- Debug APK：`app/build/outputs/apk/debug/app-debug.apk`
+- 应用 ID：`com.jfeng2048.memorandum`
+- 构建和依赖版本：[Gradle Wrapper](gradle/wrapper/gradle-wrapper.properties) · [版本目录](gradle/libs.versions.toml) · [Android 应用约定](build-logic/convention/src/main/kotlin/AndroidApplicationConventionPlugin.kt)
 
-产物位置：`app/build/outputs/apk/debug/app-debug.apk`。
+## 工程结构
 
-## 首次启动数据
+Kotlin 多模块工程，使用单 Activity、Jetpack Compose Material 3、Navigation Compose、Hilt、Room 和 KSP。页面采用 MVI，通过 `UiState`、`Event` 和 `Effect` 管理状态与交互。
 
-- 首次启动时 `App` 在 IO 线程调用 `PersonRepository.seedIfNeeded()`，只在 `SharedPreferences` 未标记、且关系表为空时写入 6 个默认关系（朋友 / 同事 / 家人 / 同学 / 客户 / 其他）。
-- 不预置人物与词条，首页首次打开是空态，直接用右下角 FAB 新建即可。
-- 想恢复默认关系：清除应用数据（设置 → 应用 → 人物备忘录 → 存储 → 清除数据），或卸载重装。
-- 关系种子在 [SeedData.kt](file:///Users/kika/code/android_project/demo/Memorandum/app/src/main/kotlin/com/jfeng2048/memorandum/data/seed/SeedData.kt)。
-
-## 目录结构（精简）
-
-```text
-app/src/main/kotlin/com/jfeng2048/memorandum/
-├── App.kt                     # @HiltAndroidApp，首启种子数据、全局异常日志
-├── MainActivity.kt            # 唯一 Activity，边到边 + 主题 + NavHost
-├── core/
-│   ├── designsystem/theme/    # 颜色 / 字体 / 间距 / 圆角 / 关系与分类色板
-│   ├── designsystem/component/# 头像、标签、输入框、按钮、空态、Toast、确认弹窗
-│   ├── navigation/            # Routes 路由表 + AppNavHost
-│   └── util/DateFormats.kt    # 今天 / 昨天 / 月日 / 完整日期
-├── data/
-│   ├── local/                 # Room：实体、DAO、关系、数据库、SharedPreferences 标记
-│   ├── mapper/                # 实体 → 领域模型
-│   ├── seed/                  # 默认关系种子
-│   └── repository/            # PersonRepositoryImpl（唯一数据接缝）
-├── domain/
-│   ├── model/                 # Person、PersonEntry、Relationship、EntryCategory、Gender、HomeSort
-│   ├── repository/            # PersonRepository 接口
-│   └── usecase/PersonFilters.kt  # 搜索 / 筛选 / 排序（纯 Kotlin，可单测）
-├── di/                        # DatabaseModule、RepositoryModule
-└── feature/
-    ├── home/                  # 首页（列表、搜索、筛选、排序、随机、FAB）
-    ├── detail/                # 人物详情（统计、分类筛选、词条浮层、删除）
-    ├── personform/            # 新建 / 编辑人物
-    ├── relationship/          # 关系管理（新增 / 重命名 / 删除）
-    └── entryform/             # 新建 / 编辑词条
-```
-
-架构分层、数据库表结构、路由表、打包与调试细节见 [docs/develop.md](file:///Users/kika/code/android_project/demo/Memorandum/docs/develop.md)。
-
-## 设计还原
-
-| 令牌 | 取值 |
+| 目录 | 职责 |
 | --- | --- |
-| 主色 | `#3478F6` |
-| 墨色正文 | `#1D1D1F` |
-| 发丝线 | `#E6E7EC` |
-| 页面底色 | `#FFFFFF` |
-| 灰底输入 / 轨道 | `#F7F7FA` / `#F2F2F6` |
-| 圆角 | 输入 12dp、卡片 16dp、标签胶囊 |
-| 间距 | 8dp 栅格，页面左右留白 20dp |
-| 人名 | 系统 Serif，29sp Bold；正文全部 SansSerif |
+| [app](app) | 应用入口、导航装配、系统分享接收、桌面组件 |
+| [core](core) | 日期工具、路由、设计系统、悬浮主题资源加载 |
+| [domain](domain) | 纯 Kotlin 模型、仓库接口、搜索过滤和每日问题 |
+| [data](data) | Room、仓库实现、偏好设置、媒体处理、答案服务与备份格式 |
+| [feature/home](feature/home) | 四个底栏页面、关系星球、情绪日历、时间胶囊和翻书动画 |
+| [feature/person](feature/person) · [feature/entry](feature/entry) | 人物档案、词条编辑和附件导入 |
+| [feature/relationship](feature/relationship) · [feature/category](feature/category) | 关系与词条分类管理 |
+| [feature/transfer](feature/transfer) | 本机备份、蓝牙迁移和恢复界面 |
+| [service/floating](service/floating) | 悬浮助手前台服务与收集面板 |
+| [build-logic](build-logic) | Android、Compose、Hilt、Room 和 JVM 约定插件 |
 
-所有颜色集中在 `core/designsystem/theme/Color.kt` 与 `Tints.kt`，页面里不出现 `Color(0xFF...)`。
+功能模块之间不互相依赖，通过 `domain` 接口访问数据，由 [AppNavHost](app/src/main/kotlin/com/jfeng2048/memorandum/navigation/AppNavHost.kt) 连接页面。完整模块清单见 [settings.gradle.kts](settings.gradle.kts)。
 
-## 与原型 / PRD 的差异
+**数据兼容性**：Git 标签 `v1.2.0` 对应 [Room 数据库 v9](data/src/main/kotlin/com/jfeng2048/memorandum/data/local/AppDatabase.kt)，提供 `6 → 7 → 8 → 9` 迁移。缺少迁移路径时仍可能重建数据库，详见 [DatabaseModule](data/src/main/kotlin/com/jfeng2048/memorandum/data/di/DatabaseModule.kt)。[备份格式](data/src/main/kotlin/com/jfeng2048/memorandum/data/backup/BackupFormat.kt) 写入 `MBK3`，可读取 `MBK1`、`MBK2` 和 `MBK3`。
 
-- **头像**：原型与界面示例都使用「关系色 + 姓名首字」的生成式头像，第一版不接系统相册（PRD 中头像为可选项）。
-- **词条详情**：按原型实现为浮层卡片，而不是独立路由页面。
-- **删除人物**：入口放详情页顶栏「⋯」菜单，二次确认后级联删除词条并返回列表。
-- **深色主题**：PRD 未要求，第一版固定浅色；`Theme.kt` 已留出接入位置。
-- **登录 / 网络**：产品定位为本地单机工具，未引入登录、Retrofit、Coil。
+## 开发与设计资料
 
-## 验证状态与已知限制
+- [项目开发规范](AGENTS.md) · [开发笔记](docs/develop/develop.md) · [悬浮窗实现笔记](docs/develop/android-floating-window-notes.md)
+- [悬浮主题资源](core/floatingtheme/src/main/assets/floating_themes) · [Lucide 图标许可](feature/home/src/main/assets/lucide-LICENSE.txt)
 
-- 本工程的 `assembleDebug` 未在开发机完整执行（按需求跳过真机/构建验证），代码以静态审查为准；首次在 Android Studio Sync 时如遇 AGP 9 内置 Kotlin 与 KSP 的兼容提示，请参考 [docs/develop.md](file:///Users/kika/code/android_project/demo/Memorandum/docs/develop.md) 的 FAQ 处理。
-- 数据库版本 1，启用了 `fallbackToDestructiveMigration`：后续升级表结构时数据会被清空，正式发版前应改为手写迁移。
-- 未做分页：本地通讯录量级，一次性加载并在内存中搜索即可。
+以下为历史版本的设计资料，界面和功能以对应版本为准。下载 HTML 后可在浏览器中打开交互原型。
 
-## 文档
-
-- 开发文档（架构、数据库、打包、调试、FAQ）：[docs/develop.md](file:///Users/kika/code/android_project/demo/Memorandum/docs/develop.md)
-- 产品需求：[docs/requerment.md](file:///Users/kika/code/android_project/demo/Memorandum/docs/requerment.md)
-- 交互原型：[docs/prototype/prototype.html](file:///Users/kika/code/android_project/demo/Memorandum/docs/prototype/prototype.html)
+| 版本 | 需求 | 交互原型 | 预览 |
+| --- | --- | --- | --- |
+| v1.1.0 | [PRD](docs/PRDs/v1.1.0.md) | [HTML](docs/prototype/v1.1.0.html) | [PNG](docs/images/v1.1.0.png) |
+| v1.0.0 | [PRD](docs/PRDs/v1.0.0.md) | [HTML](docs/prototype/v1.0.0.html) | [PNG](docs/images/v1.0.0.png) |
